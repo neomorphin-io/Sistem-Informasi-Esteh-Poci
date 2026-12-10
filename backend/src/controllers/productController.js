@@ -2,6 +2,7 @@ const { prisma } = require('../config/prisma');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/apiResponse');
 const { logActivity } = require('../utils/activityLogger');
 const { calculateMaxProducible } = require('../services/recipeStockService');
+const { resolveUploadedFileUrl } = require('../middlewares/uploadMiddleware');
 
 function enrichProduct(p) {
   const maxProducible = calculateMaxProducible(p, null);
@@ -128,7 +129,7 @@ const createProduct = asyncHandler(async (req, res) => {
 
   const parsedVariants = typeof variants === 'string' ? JSON.parse(variants) : variants;
   const parsedRecipes = typeof recipes === 'string' ? JSON.parse(recipes) : recipes;
-  const uploadedPath = req.file ? `/uploads/${req.file.filename}` : imageUrl || null;
+  const uploadedPath = req.file ? resolveUploadedFileUrl(req.file) : imageUrl || null;
 
   const created = await prisma.$transaction(async (tx) => {
     const prod = await tx.product.create({
@@ -220,7 +221,7 @@ const updateProduct = asyncHandler(async (req, res) => {
   } = req.body;
 
   const uploadedPath = req.file
-    ? `/uploads/${req.file.filename}`
+    ? resolveUploadedFileUrl(req.file)
     : imageUrl !== undefined
     ? imageUrl
     : existing.imageUrl;

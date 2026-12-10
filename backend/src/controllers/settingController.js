@@ -1,6 +1,7 @@
 const { prisma } = require('../config/prisma');
 const { sendSuccess, asyncHandler } = require('../utils/apiResponse');
 const { logActivity } = require('../utils/activityLogger');
+const { resolveUploadedFileUrl } = require('../middlewares/uploadMiddleware');
 
 async function ensureDefaultSettings() {
   let setting = await prisma.businessSetting.findFirst();
@@ -60,7 +61,7 @@ const updateSettings = asyncHandler(async (req, res) => {
   } = req.body;
 
   const uploadedLogo = req.file
-    ? `/uploads/${req.file.filename}`
+    ? resolveUploadedFileUrl(req.file)
     : logoUrl !== undefined
     ? logoUrl
     : current.logoUrl;

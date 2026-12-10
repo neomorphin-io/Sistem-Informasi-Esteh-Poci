@@ -1,7 +1,7 @@
 const express = require('express');
 const settingController = require('../controllers/settingController');
 const { authenticate, authorizeRoles } = require('../middlewares/authMiddleware');
-const { uploadImage } = require('../middlewares/uploadMiddleware');
+const { uploadImage, resolveUploadedFileUrl } = require('../middlewares/uploadMiddleware');
 const { sendSuccess } = require('../utils/apiResponse');
 
 const router = express.Router();
@@ -23,7 +23,7 @@ router.post(
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Tidak ada file gambar yang diunggah.' });
     }
-    return sendSuccess(res, { url: `/uploads/${req.file.filename}` }, 'Gambar berhasil diunggah.');
+    return sendSuccess(res, { url: resolveUploadedFileUrl(req.file) }, 'Gambar berhasil diunggah.');
   }
 );
 
