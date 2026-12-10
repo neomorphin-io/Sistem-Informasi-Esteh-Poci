@@ -227,30 +227,40 @@ async function createSaleTransaction({
       },
     });
 
-    // Deduct stock & record stock movements atomically
+    // Deduct stock & record stock movements atomically (batched for low latency)
+    const movementRows = [];
+    const updatePromises = [];
+
     for (const [ingId, requiredQty] of totalIngredientNeeds.entries()) {
       const ing = currentIngredientsMap.get(ingId);
       const stockBefore = Number(ing.currentStock);
       const stockAfter = Number((stockBefore - requiredQty).toFixed(2));
 
-      await tx.ingredient.update({
-        where: { id: ingId },
-        data: { currentStock: stockAfter },
-      });
+      updatePromises.push(
+        tx.ingredient.update({
+          where: { id: ingId },
+          data: { currentStock: stockAfter },
+        })
+      );
 
-      await tx.stockMovement.create({
-        data: {
-          ingredientId: ingId,
-          userId: user.id,
-          movementType: 'SALE',
-          quantity: -requiredQty,
-          stockBefore,
-          stockAfter,
-          referenceType: 'TRANSACTION',
-          referenceId: transactionNumber,
-          notes: `Pengurangan otomatis penjualan ${transactionNumber}`,
-        },
+      movementRows.push({
+        ingredientId: ingId,
+        userId: user.id,
+        movementType: 'SALE',
+        quantity: -requiredQty,
+        stockBefore,
+        stockAfter,
+        referenceType: 'TRANSACTION',
+        referenceId: transactionNumber,
+        notes: `Pengurangan otomatis penjualan ${transactionNumber}`,
       });
+    }
+
+    if (updatePromises.length > 0) {
+      await Promise.all(updatePromises);
+    }
+    if (movementRows.length > 0) {
+      await tx.stockMovement.createMany({ data: movementRows });
     }
 
     await logActivity(tx, {
@@ -263,7 +273,7 @@ async function createSaleTransaction({
     });
 
     return createdTransaction;
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 }
 
 async function cancelSaleTransaction({
@@ -365,7 +375,7 @@ async function cancelSaleTransaction({
     });
 
     return updated;
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 }
 
 module.exports = {

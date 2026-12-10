@@ -172,7 +172,7 @@ const createPurchase = asyncHandler(async (req, res) => {
     });
 
     return po;
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 
   return sendSuccess(
     res,
@@ -259,7 +259,7 @@ const confirmReceivePurchase = asyncHandler(async (req, res) => {
     });
 
     return receivedPo;
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 
   return sendSuccess(
     res,

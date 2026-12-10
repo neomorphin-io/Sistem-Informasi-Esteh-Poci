@@ -129,7 +129,7 @@ const createIngredient = asyncHandler(async (req, res) => {
     });
 
     return ing;
-  });
+  }, { maxWait: 10000, timeout: 25000 });
 
   return sendSuccess(res, created, 'Bahan baku berhasil ditambahkan.', 201);
 });
@@ -278,7 +278,7 @@ const recordStockMovement = asyncHandler(async (req, res) => {
     });
 
     return { ingredient: updatedIng, movement };
-  });
+  }, { maxWait: 10000, timeout: 25000 });
 
   return sendSuccess(res, result, 'Perubahan stok bahan baku berhasil dicatat.', 201);
 });
