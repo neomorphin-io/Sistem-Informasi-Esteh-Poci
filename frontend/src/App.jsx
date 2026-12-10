@@ -1,20 +1,30 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth, getDefaultRouteForRole } from './hooks/useAuth';
 import { ToastProvider } from './hooks/useToast';
 import MainLayout from './layouts/MainLayout';
 
-import LoginPage from './pages/Auth/LoginPage';
-import DashboardPage from './pages/Dashboard/DashboardPage';
-import CashierPage from './pages/Cashier/CashierPage';
-import ProductsPage from './pages/Products/ProductsPage';
-import InventoryPage from './pages/Inventory/InventoryPage';
-import TransactionsPage from './pages/Transactions/TransactionsPage';
-import PurchasesPage from './pages/Purchases/PurchasesPage';
-import CustomersPage from './pages/Customers/CustomersPage';
-import EmployeesPage from './pages/Employees/EmployeesPage';
-import ReportsPage from './pages/Reports/ReportsPage';
-import SettingsPage from './pages/Settings/SettingsPage';
+import { pageLoaders } from './pageLoaders';
+
+const LoginPage = lazy(pageLoaders.Login);
+const DashboardPage = lazy(pageLoaders.Dashboard);
+const CashierPage = lazy(pageLoaders.Cashier);
+const ProductsPage = lazy(pageLoaders.Products);
+const InventoryPage = lazy(pageLoaders.Inventory);
+const TransactionsPage = lazy(pageLoaders.Transactions);
+const PurchasesPage = lazy(pageLoaders.Purchases);
+const CustomersPage = lazy(pageLoaders.Customers);
+const EmployeesPage = lazy(pageLoaders.Employees);
+const ReportsPage = lazy(pageLoaders.Reports);
+const SettingsPage = lazy(pageLoaders.Settings);
+
+function FullScreenLoader() {
+  return (
+    <div className="min-h-screen bg-poci-cream flex items-center justify-center">
+      <div className="w-9 h-9 border-4 border-poci-orange border-t-poci-brown rounded-full animate-spin" />
+    </div>
+  );
+}
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { user, loading } = useAuth();
@@ -61,6 +71,7 @@ export default function App() {
     <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<FullScreenLoader />}>
           <Routes>
             <Route path="/login" element={<PublicLoginRoute />} />
 
@@ -158,6 +169,7 @@ export default function App() {
             <Route path="/" element={<RootRedirect />} />
             <Route path="*" element={<RootRedirect />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ToastProvider>

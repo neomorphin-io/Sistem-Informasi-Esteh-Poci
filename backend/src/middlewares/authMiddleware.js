@@ -3,6 +3,40 @@ const env = require('../config/env');
 const { prisma } = require('../config/prisma');
 const { AppError, asyncHandler } = require('../utils/apiResponse');
 
+// Cache profil pengguna per instance (TTL pendek) agar setiap request API tidak
+// perlu menembak database hanya untuk memvalidasi sesi. Perubahan status akun
+// (nonaktif / ganti role) tetap berlaku paling lambat sesudah TTL habis, dan
+// langsung bila diubah lewat instance yang sama (lihat invalidateUserCache).
+const USER_CACHE_TTL_MS = 30 * 1000;
+const userCache = new Map();
+
+function invalidateUserCache(userId) {
+  if (userId === undefined || userId === null) {
+    userCache.clear();
+    return;
+  }
+  userCache.delete(Number(userId));
+}
+
+async function loadUser(userId) {
+  const cached = userCache.get(userId);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.user;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { role: true },
+  });
+
+  if (user) {
+    userCache.set(userId, { user, expiresAt: Date.now() + USER_CACHE_TTL_MS });
+  } else {
+    userCache.delete(userId);
+  }
+  return user;
+}
+
 const authenticate = asyncHandler(async (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -17,10 +51,7 @@ const authenticate = asyncHandler(async (req, res, next) => {
     throw new AppError('Token sesi tidak valid atau telah kedaluwarsa. Silakan login ulang.', 401);
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: decoded.userId },
-    include: { role: true },
-  });
+  const user = await loadUser(decoded.userId);
 
   if (!user) {
     throw new AppError('Akun pengguna tidak ditemukan.', 401);
@@ -64,4 +95,5 @@ const authorizeRoles = (...allowedRoles) => {
 module.exports = {
   authenticate,
   authorizeRoles,
+  invalidateUserCache,
 };

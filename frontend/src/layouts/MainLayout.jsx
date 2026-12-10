@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -21,7 +21,74 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { getInitials, resolveAssetUrl } from '../utils/formatters';
-import api from '../services/api';
+import api, { prefetch } from '../services/api';
+import { pageLoaders, preloadAllPages } from '../pageLoaders';
+
+// Data yang dipanaskan lebih dulu saat kursor menyentuh menu. Parameter harus
+// sama persis dengan yang dipakai halamannya agar cache terpakai.
+const PREFETCH_MAP = {
+  '/dashboard': { chunk: 'Dashboard', calls: [['/dashboard', { params: { period: 'monthly' } }]] },
+  '/cashier': {
+    chunk: 'Cashier',
+    calls: [
+      ['/products/categories'],
+      ['/products?forCashier=true'],
+      ['/customers'],
+      ['/settings'],
+    ],
+  },
+  '/products': {
+    chunk: 'Products',
+    calls: [
+      ['/products', { params: { includeArchived: 'false' } }],
+      ['/products/categories'],
+      ['/inventory/ingredients'],
+    ],
+  },
+  '/inventory': {
+    chunk: 'Inventory',
+    calls: [
+      ['/inventory/ingredients'],
+      ['/inventory/movements', { params: { movementType: 'all', limit: 150 } }],
+    ],
+  },
+  '/transactions': {
+    chunk: 'Transactions',
+    calls: [
+      [
+        '/transactions',
+        { params: { cashierId: 'all', paymentMethod: 'all', status: 'all', page: 1, limit: 15 } },
+      ],
+      ['/users/cashiers'],
+    ],
+  },
+  '/customers': { chunk: 'Customers', calls: [['/customers']] },
+  '/purchases': {
+    chunk: 'Purchases',
+    calls: [
+      ['/purchases', { params: { status: 'all' } }],
+      ['/purchases/suppliers'],
+      ['/inventory/ingredients'],
+    ],
+  },
+  '/employees': {
+    chunk: 'Employees',
+    calls: [
+      ['/users', { params: { role: 'all' } }],
+      ['/users/roles'],
+      ['/users/activity-logs', { params: { limit: 80 } }],
+    ],
+  },
+  '/settings': { chunk: 'Settings', calls: [['/settings']] },
+  '/reports': { chunk: 'Reports', calls: [] },
+};
+
+function warmRoute(path) {
+  const entry = PREFETCH_MAP[path];
+  if (!entry) return;
+  pageLoaders[entry.chunk]?.().catch(() => {});
+  entry.calls.forEach(([url, config]) => prefetch(url, config));
+}
 
 const NAV_ITEMS = [
   {
@@ -102,6 +169,12 @@ export default function MainLayout() {
     setMobileOpen(false);
     setNotifOpen(false);
   }, [location.pathname]);
+
+  // Unduh kode semua halaman saat browser sedang menganggur, sehingga klik menu
+  // tidak perlu menunggu download chunk JavaScript lagi.
+  useEffect(() => {
+    preloadAllPages();
+  }, []);
 
   useEffect(() => {
     if (user && ['OWNER', 'ADMIN', 'PENGELOLA_STOK'].includes(user.role)) {
@@ -188,6 +261,9 @@ export default function MainLayout() {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onMouseEnter={() => warmRoute(item.path)}
+                onFocus={() => warmRoute(item.path)}
+                onTouchStart={() => warmRoute(item.path)}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
@@ -347,7 +423,15 @@ export default function MainLayout() {
 
         {/* Page Body */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-24">
+                <div className="w-8 h-8 border-4 border-poci-orange border-t-poci-brown rounded-full animate-spin" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

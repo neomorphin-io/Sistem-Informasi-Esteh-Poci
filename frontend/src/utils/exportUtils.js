@@ -1,9 +1,8 @@
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 import { formatRupiah, formatDate, formatNumber } from './formatters';
 
-export function exportReportToExcel(reportData, activeTab, dateFilter) {
+export async function exportReportToExcel(reportData, activeTab, dateFilter) {
+  // Library berat dimuat hanya saat tombol Export diklik
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const summaryRows = [
     ['LAPORAN OPERASIONAL POCIPOS'],
@@ -75,7 +74,11 @@ export function exportReportToExcel(reportData, activeTab, dateFilter) {
   );
 }
 
-export function exportReportToPDF(reportData, activeTab, dateFilter) {
+export async function exportReportToPDF(reportData, activeTab, dateFilter) {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF();
 
   // Branded Header

@@ -36,11 +36,6 @@ const login = asyncHandler(async (req, res) => {
     throw new AppError('Username/email atau password salah.', 401);
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { lastLoginAt: new Date() },
-  });
-
   const token = jwt.sign(
     {
       userId: user.id,
@@ -50,15 +45,22 @@ const login = asyncHandler(async (req, res) => {
     { expiresIn: env.jwtExpiresIn }
   );
 
-  await logActivity(null, {
-    userId: user.id,
-    action: 'LOGIN',
-    module: 'AUTH',
-    description: `${user.fullName} (${user.role.displayName}) berhasil login.`,
-    ipAddress: req.ip,
-  });
-
-  const settings = await prisma.businessSetting.findFirst();
+  // Tiga operasi ini saling bebas -> jalankan paralel (hemat 2 round-trip database)
+  const [, , settings] = await Promise.all([
+    prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+      select: { id: true },
+    }),
+    logActivity(null, {
+      userId: user.id,
+      action: 'LOGIN',
+      module: 'AUTH',
+      description: `${user.fullName} (${user.role.displayName}) berhasil login.`,
+      ipAddress: req.ip,
+    }),
+    prisma.businessSetting.findFirst(),
+  ]);
 
   return sendSuccess(
     res,
@@ -80,11 +82,13 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const getMe = asyncHandler(async (req, res) => {
-  const user = await prisma.user.findUnique({
-    where: { id: req.user.id },
-    include: { role: true },
-  });
-  const settings = await prisma.businessSetting.findFirst();
+  const [user, settings] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: req.user.id },
+      include: { role: true },
+    }),
+    prisma.businessSetting.findFirst(),
+  ]);
 
   return sendSuccess(res, {
     user: {

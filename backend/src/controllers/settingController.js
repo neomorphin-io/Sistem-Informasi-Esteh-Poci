@@ -4,14 +4,24 @@ const { logActivity } = require('../utils/activityLogger');
 const { resolveUploadedFileUrl } = require('../middlewares/uploadMiddleware');
 
 async function ensureDefaultSettings() {
-  let setting = await prisma.businessSetting.findFirst();
+  // Jalur cepat: baca ketiga data sekaligus (1 round-trip). Pembuatan data default
+  // hanya terjadi pada instalasi pertama.
+  let [setting, pmCount, paymentMethods] = await Promise.all([
+    prisma.businessSetting.findFirst(),
+    prisma.paymentMethod.count(),
+    prisma.paymentMethod.findMany({ orderBy: { id: 'asc' } }),
+  ]);
+
+  if (setting && pmCount > 0) {
+    return { setting, paymentMethods };
+  }
+
   if (!setting) {
     setting = await prisma.businessSetting.create({
       data: { id: 1 },
     });
   }
 
-  const pmCount = await prisma.paymentMethod.count();
   if (pmCount === 0) {
     await prisma.paymentMethod.createMany({
       data: [
@@ -31,7 +41,7 @@ async function ensureDefaultSettings() {
     });
   }
 
-  const paymentMethods = await prisma.paymentMethod.findMany({ orderBy: { id: 'asc' } });
+  paymentMethods = await prisma.paymentMethod.findMany({ orderBy: { id: 'asc' } });
   return { setting, paymentMethods };
 }
 

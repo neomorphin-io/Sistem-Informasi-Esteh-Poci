@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const { prisma } = require('../config/prisma');
 const { AppError, sendSuccess, asyncHandler } = require('../utils/apiResponse');
 const { logActivity } = require('../utils/activityLogger');
+const { invalidateUserCache } = require('../middlewares/authMiddleware');
 
 const listRoles = asyncHandler(async (_req, res) => {
   const roles = await prisma.role.findMany({ orderBy: { id: 'asc' } });
@@ -157,6 +158,8 @@ const updateUser = asyncHandler(async (req, res) => {
     data: updateData,
     include: { role: true },
   });
+
+  invalidateUserCache(updated.id);
 
   await logActivity(null, {
     userId: req.user.id,

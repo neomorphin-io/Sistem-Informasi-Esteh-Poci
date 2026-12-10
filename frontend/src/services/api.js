@@ -4,7 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  timeout: 30000,
 });
 
 api.interceptors.request.use(
@@ -33,6 +33,72 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+/* ------------------------------------------------------------------ *
+ * Cache GET singkat + penggabungan request kembar (in-flight dedupe).
+ *
+ * - Berpindah halaman bolak-balik tidak lagi menembak server berulang kali.
+ * - Dua komponen yang meminta URL yang sama pada saat bersamaan hanya
+ *   menghasilkan satu request jaringan.
+ * - Setiap mutasi (POST/PUT/PATCH/DELETE) yang sukses mengosongkan cache
+ *   sehingga data yang tampil selalu mencerminkan perubahan terbaru.
+ * ------------------------------------------------------------------ */
+const GET_CACHE_TTL_MS = 30 * 1000;
+const getCache = new Map();
+
+// Mutasi yang bersifat "baca saja" (tidak mengubah data) -> tidak perlu hapus cache.
+const READ_ONLY_POSTS = ['/transactions/check-stock'];
+
+function normalizeParams(params) {
+  if (!params) return '';
+  const entries = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .sort(([a], [b]) => a.localeCompare(b));
+  return entries.length ? JSON.stringify(entries) : '';
+}
+
+function cacheKey(url, config) {
+  const token = localStorage.getItem('pocipos_token') || '';
+  return `${token.slice(-16)}|${url}|${normalizeParams(config?.params)}`;
+}
+
+const rawGet = api.get.bind(api);
+
+api.get = (url, config = {}) => {
+  if (config.noCache) return rawGet(url, config);
+
+  const key = cacheKey(url, config);
+  const hit = getCache.get(key);
+
+  if (hit && hit.expiresAt > Date.now()) {
+    return hit.promise.then((res) => ({ ...res, data: structuredClone(res.data) }));
+  }
+
+  const promise = rawGet(url, config);
+  getCache.set(key, { promise, expiresAt: Date.now() + GET_CACHE_TTL_MS });
+  promise.catch(() => getCache.delete(key));
+  return promise.then((res) => ({ ...res, data: structuredClone(res.data) }));
+};
+
+export function clearApiCache() {
+  getCache.clear();
+}
+
+/** Panaskan cache di latar belakang (mis. saat kursor menyentuh menu). */
+export function prefetch(url, config = {}) {
+  api.get(url, config).catch(() => {});
+}
+
+['post', 'put', 'patch', 'delete'].forEach((method) => {
+  const raw = api[method].bind(api);
+  api[method] = async (url, ...rest) => {
+    const res = await raw(url, ...rest);
+    if (!READ_ONLY_POSTS.some((p) => String(url).startsWith(p))) {
+      getCache.clear();
+    }
+    return res;
+  };
+});
 
 export function extractErrorMessage(err, fallback = 'Terjadi kesalahan saat memproses permintaan.') {
   if (err?.response?.data?.message) {

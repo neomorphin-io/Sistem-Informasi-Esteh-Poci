@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api from '../services/api';
+import api, { clearApiCache } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -27,7 +27,9 @@ export function AuthProvider({ children }) {
     }
   });
   const [settings, setSettings] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Bila sesi sudah tersimpan di perangkat, langsung tampilkan aplikasi dan
+  // validasi profil di latar belakang (tanpa layar loading penuh).
+  const [loading, setLoading] = useState(() => !user);
 
   const refreshProfile = useCallback(async () => {
     const token = localStorage.getItem('pocipos_token');
@@ -36,7 +38,7 @@ export function AuthProvider({ children }) {
       return;
     }
     try {
-      const res = await api.get('/auth/me');
+      const res = await api.get('/auth/me', { noCache: true });
       const { user: fetchedUser, settings: fetchedSettings } = res.data.data;
       setUser(fetchedUser);
       setSettings(fetchedSettings);
@@ -57,6 +59,7 @@ export function AuthProvider({ children }) {
   const login = async (identifier, password) => {
     const res = await api.post('/auth/login', { identifier, password });
     const { token, user: loggedUser, settings: bizSettings } = res.data.data;
+    clearApiCache();
     localStorage.setItem('pocipos_token', token);
     localStorage.setItem('pocipos_user', JSON.stringify(loggedUser));
     setUser(loggedUser);
@@ -72,6 +75,7 @@ export function AuthProvider({ children }) {
     } finally {
       localStorage.removeItem('pocipos_token');
       localStorage.removeItem('pocipos_user');
+      clearApiCache();
       setUser(null);
     }
   };

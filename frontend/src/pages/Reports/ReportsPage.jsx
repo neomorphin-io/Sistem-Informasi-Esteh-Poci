@@ -61,16 +61,24 @@ export default function ReportsPage() {
     fetchReports();
   }, [fetchReports]);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!reportData) return;
-    exportReportToExcel(reportData, activeTab, { startDate, endDate });
-    showToast('Laporan Excel (.xlsx) berhasil diunduh.');
+    try {
+      await exportReportToExcel(reportData, activeTab, { startDate, endDate });
+      showToast('Laporan Excel (.xlsx) berhasil diunduh.');
+    } catch {
+      showToast('Gagal membuat file Excel.', 'error');
+    }
   };
 
-  const handleExportPdf = () => {
+  const handleExportPdf = async () => {
     if (!reportData) return;
-    exportReportToPDF(reportData, activeTab, { startDate, endDate });
-    showToast('Laporan PDF (.pdf) berhasil diunduh.');
+    try {
+      await exportReportToPDF(reportData, activeTab, { startDate, endDate });
+      showToast('Laporan PDF (.pdf) berhasil diunduh.');
+    } catch {
+      showToast('Gagal membuat file PDF.', 'error');
+    }
   };
 
   if (loading && !reportData) return <LoadingSkeleton rows={8} />;
