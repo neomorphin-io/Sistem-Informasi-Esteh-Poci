@@ -3,7 +3,7 @@
 Sistem Informasi Manajemen Penjualan dan Persediaan untuk operasional single-outlet Es Teh Poci.
 
 - **Production URL:** https://sistem-informasi-esteh-poci.vercel.app
-- **Dokumentasi:**  [ERD](./docs/ERD.md) | [API](./docs/API.md)
+- **Dokumentasi:** [ERD](./docs/ERD.md) | [API](./docs/API.md)
 
 ---
 
@@ -52,7 +52,6 @@ Sistem Informasi Manajemen Penjualan dan Persediaan untuk operasional single-out
 │   ├── migrations/             # Skrip DDL SQL awal
 │   └── seeders/                # Runner seeder database
 ├── docs/
-│   ├── PRD.md                  # Product Requirements Document
 │   ├── ERD.md                  # Entity Relationship Diagram
 │   └── API.md                  # Spesifikasi endpoint REST API
 ├── package.json                # Skrip monorepo

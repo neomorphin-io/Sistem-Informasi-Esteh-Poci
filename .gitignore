@@ -79,3 +79,6 @@ $RECYCLE.BIN/
 *.tgz
 .vite/
 **/vite.config.js.timestamp-*
+
+# Internal Product Docs
+docs/PRD.md
