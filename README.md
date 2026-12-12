@@ -1,149 +1,141 @@
-# 🍵 PociPOS v1.1
+# PociPOS
 
-**Sistem Informasi Manajemen Penjualan dan Persediaan UMKM Es Teh Poci**  
-*(Responsive Web Application — Single Outlet)*
-
-[![Live Demo](https://img.shields.io/badge/Live%20App-Vercel-000000?logo=vercel)](https://sistem-informasi-esteh-poci.vercel.app)
-[![Backend](https://img.shields.io/badge/API-Express%20%2B%20Prisma-2563EB)](#ringkasan-modul--endpoint-rest-api)
-[![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20Supabase-3ECF8E?logo=supabase)](#skema-database-18-tabel)
-
-Aplikasi web full-stack yang dibangun berdasarkan **PRD v1.1** untuk digitalisasi operasional outlet Es Teh Poci — mencakup modul kasir (POS), manajemen produk & resep, pemotongan stok bahan baku otomatis per transaksi, pembelian pemasok (PO), pelanggan, karyawan (RBAC), laporan PDF/Excel, dan pengaturan toko.
+Sistem Informasi Manajemen Penjualan dan Persediaan untuk operasional single-outlet Es Teh Poci.
 
 - **Production URL:** https://sistem-informasi-esteh-poci.vercel.app
-- **Dokumentasi Teknis:** [`docs/PRD.md`](./docs/PRD.md) · [`docs/ERD.md`](./docs/ERD.md) · [`docs/API.md`](./docs/API.md)
+- **Dokumentasi:** [PRD](./docs/PRD.md) | [ERD](./docs/ERD.md) | [API](./docs/API.md)
 
 ---
 
-## 🏗️ Arsitektur & Tech Stack
+## Tech Stack
 
-| Lapisan | Teknologi | Keterangan |
-|---|---|---|
-| **Frontend** | React 18, Vite 6, Tailwind CSS 3 | SPA responsif, lazy-loaded routes, Recharts, Lucide React, `jspdf` + `jspdf-autotable`, `xlsx` |
-| **Backend** | Node.js, Express.js 4, Multer | REST API modular (`backend/src/server.js` untuk lokal, `api/index.js` untuk Vercel Serverless) |
-| **Auth & Security** | JWT (`jsonwebtoken`), `bcryptjs` | Autentikasi berbasis token, dukungan *Remember Me* (`localStorage`/`sessionStorage`), & RBAC 4 role |
-| **Database & ORM** | PostgreSQL (Supabase / Lokal), Prisma ORM 6 | `prisma.$transaction` atomik, `relationJoins`, `binaryTargets: ["native", "rhel-openssl-3.0.x"]` |
-| **Deployment** | Vercel + Supabase | Serverless region `hnd1` (`vercel.json`), rewrite SPA + `/api/*`, cache header aset statis |
+- **Frontend:** React 18, Vite 6, Tailwind CSS 3, React Router DOM, Axios, Recharts, Lucide React, jsPDF, SheetJS (`xlsx`)
+- **Backend:** Node.js, Express 4, JSON Web Token (`jsonwebtoken`), `bcryptjs`, Multer
+- **Database:** PostgreSQL (Supabase / lokal), Prisma ORM 6
+- **Deployment:** Vercel (SPA + Serverless Function pada region `hnd1`)
 
 ---
 
-## 📁 Struktur Direktori Proyek
+## Struktur Direktori
 
 ```text
-Sistem Informasi Esteh Poci/
+.
 ├── api/
-│   └── index.js                # Entrypoint Vercel Serverless Function (mengekspor Express app)
+│   └── index.js                # Entrypoint serverless function untuk Vercel
 ├── backend/
 │   ├── prisma/
-│   │   ├── schema.prisma       # Skema database Prisma (18 model / tabel PostgreSQL)
-│   │   └── seed.js             # Seeder role, user demo, bahan baku, produk, varian, & resep
+│   │   ├── schema.prisma       # Skema database Prisma (18 tabel)
+│   │   └── seed.js             # Seeder data awal aplikasi
 │   ├── src/
-│   │   ├── config/             # Konfigurasi Prisma Client & environment
-│   │   ├── controllers/        # Handler 10 modul REST API
-│   │   ├── middlewares/        # Auth JWT + RBAC, Multer upload, & global error handler
-│   │   ├── routes/             # Routing modular (/api/*)
-│   │   ├── services/           # Logika bisnis transaksi atomik & kalkulasi resep/stok
-│   │   ├── utils/              # Generator nomor TRX/PO & activity logger
-│   │   ├── app.js              # Inisialisasi Express, CORS, & middleware
-│   │   └── server.js           # HTTP server untuk pengembangan lokal
-│   ├── uploads/                # Direktori unggahan gambar produk & logo (lokal)
-│   ├── .env.example            # Template environment variable backend
+│   │   ├── config/             # Konfigurasi environment dan Prisma Client
+│   │   ├── controllers/        # Handler request REST API
+│   │   ├── middlewares/        # Autentikasi JWT, otorisasi role, upload, dan error handler
+│   │   ├── routes/             # Definisi routing /api/*
+│   │   ├── services/           # Logika bisnis transaksi dan mutasi stok
+│   │   ├── utils/              # Generator nomor transaksi/PO dan activity logger
+│   │   ├── app.js              # Konfigurasi aplikasi Express
+│   │   └── server.js           # Server HTTP untuk pengembangan lokal
+│   ├── .env.example            # Template konfigurasi environment backend
 │   └── package.json
 ├── frontend/
-│   ├── public/drinks/          # Aset SVG ilustrasi minuman Es Teh Poci
+│   ├── public/drinks/          # Aset ilustrasi produk minuman
 │   ├── src/
-│   │   ├── components/         # Komponen UI reusable & ReceiptModal (struk termal)
-│   │   ├── hooks/              # AuthContext (JWT, RBAC, Remember Me) & ToastContext
-│   │   ├── layouts/            # MainLayout responsif (Desktop, Tablet, Mobile)
-│   │   ├── pages/              # Login, Dashboard, Cashier, Products, Inventory, Transactions, Purchases, Customers, Employees, Reports, Settings
-│   │   ├── services/           # Axios client & interceptors
-│   │   └── utils/              # Formatter Rupiah/Tanggal & generator ekspor PDF/Excel
+│   │   ├── components/         # Komponen antarmuka reusable dan modal struk
+│   │   ├── hooks/              # Context autentikasi dan notifikasi
+│   │   ├── layouts/            # Layout utama aplikasi (desktop, tablet, mobile)
+│   │   ├── pages/              # Halaman modul aplikasi
+│   │   ├── services/           # Konfigurasi Axios client dan interceptor
+│   │   └── utils/              # Utilitas format mata uang, tanggal, dan ekspor dokumen
 │   ├── index.html
 │   └── package.json
 ├── database/
-│   ├── migrations/             # Skrip SQL awal (001_initial_schema.sql)
+│   ├── migrations/             # Skrip DDL SQL awal
 │   └── seeders/                # Runner seeder database
 ├── docs/
-│   ├── PRD.md                  # Ringkasan Product Requirements Document
-│   ├── ERD.md                  # Entity Relationship Diagram (Mermaid)
+│   ├── PRD.md                  # Product Requirements Document
+│   ├── ERD.md                  # Entity Relationship Diagram
 │   └── API.md                  # Spesifikasi endpoint REST API
-├── package.json                # Skrip monorepo (install, db, dev, build)
-└── vercel.json                 # Konfigurasi build, rewrites, & serverless region Vercel
+├── package.json                # Skrip monorepo
+└── vercel.json                 # Konfigurasi build, rewrites, dan serverless Vercel
 ```
 
 ---
 
-## 🗄️ Skema Database (18 Tabel)
+## Skema Database
 
-Didefinisikan di [`backend/prisma/schema.prisma`](./backend/prisma/schema.prisma):
+Skema PostgreSQL dikelola melalui [`backend/prisma/schema.prisma`](./backend/prisma/schema.prisma) dan terdiri dari 18 tabel:
 
-- **Akses & Pengguna:** `roles`, `users`, `activity_logs`
-- **Katalog & Resep:** `categories`, `products`, `product_variants`, `ingredients`, `product_recipes`
-- **Penjualan & Pembayaran:** `customers`, `payment_methods`, `transactions`, `transaction_details`, `transaction_payments`
+- **Pengguna & Akses:** `roles`, `users`, `activity_logs`
+- **Produk & Resep:** `categories`, `products`, `product_variants`, `ingredients`, `product_recipes`
+- **Transaksi Penjualan:** `customers`, `payment_methods`, `transactions`, `transaction_details`, `transaction_payments`
 - **Persediaan & Pembelian:** `stock_movements`, `suppliers`, `purchases`, `purchase_details`
-- **Pengaturan Toko:** `business_settings`
+- **Pengaturan:** `business_settings`
 
-### Catatan Perilaku Backend & Transaksi
-- **Pemotongan Stok Atomik:** Checkout kasir (`POST /api/transactions`) dan pembatalan/void transaksi dijalankan dalam `prisma.$transaction` dengan pengecekan kecukupan bahan baku serta pencatatan otomatis ke `stock_movements`.
-- **Resep per Varian:** Pemakaian bahan baku mengikuti komposisi resep produk/varian — termasuk pemakaian `Cup Poci Jumbo 22oz` (`ING-006`) untuk varian Jumbo.
-- **Penerimaan Pembelian (PO):** Stok bahan baku hanya bertambah setelah status pembelian dikonfirmasi diterima.
+Proses penyimpanan transaksi penjualan, pengurangan stok bahan baku berdasarkan resep varian produk, serta pencatatan mutasi stok dijalankan dalam satu blok `prisma.$transaction` untuk menjaga konsistensi data.
 
 ---
 
-## 🔌 Ringkasan Modul & Endpoint REST API
+## Modul Endpoint API
 
-Semua endpoint berada di bawah prefix `/api` (didefinisikan di [`backend/src/routes/index.js`](./backend/src/routes/index.js)):
+Seluruh endpoint tersedia di bawah prefix `/api` ([`backend/src/routes/index.js`](./backend/src/routes/index.js)):
 
-| Prefix | Modul | Fungsi Utama |
-|---|---|---|
-| `/api/health` | Healthcheck | Status service & versi API (`1.1.0`) |
-| `/api/auth` | Autentikasi | Login username/email, profil sesi, & ganti password |
-| `/api/dashboard` | Dashboard | Ringkasan KPI, grafik penjualan, produk terlaris, & stok kritis |
-| `/api/products` | Produk & Resep | CRUD kategori, produk, varian, & komposisi resep bahan |
-| `/api/inventory` | Persediaan | Master bahan baku, stok masuk/keluar/penyesuaian, & riwayat mutasi |
-| `/api/transactions` | Kasir & Riwayat | Checkout POS, detail struk, filter transaksi, & void oleh Owner |
-| `/api/purchases` | Pembelian & Pemasok | CRUD pemasok, pembuatan PO, & konfirmasi penerimaan barang |
-| `/api/customers` | Pelanggan | Data pelanggan & riwayat pembelian |
-| `/api/users` | Karyawan & Akun | Manajemen user, role, aktivasi akun, & activity logs |
-| `/api/reports` | Laporan | Rekap penjualan, produk, estimasi HPP/laba kotor, & persediaan |
-| `/api/settings` | Pengaturan | Profil usaha, outlet, informasi struk, & metode pembayaran |
+| Prefix | Cakupan |
+|---|---|
+| `/api/health` | Pemeriksaan status layanan API |
+| `/api/auth` | Login, profil sesi aktif, dan pembaruan kata sandi |
+| `/api/dashboard` | Ringkasan penjualan, grafik periode, produk terlaris, dan peringatan stok |
+| `/api/products` | Manajemen kategori, produk, varian, dan resep |
+| `/api/inventory` | Manajemen bahan baku, stok masuk/keluar, penyesuaian, dan riwayat mutasi |
+| `/api/transactions` | Pemrosesan transaksi kasir, riwayat, detail struk, dan pembatalan transaksi |
+| `/api/purchases` | Manajemen pemasok, pemesanan pembelian (PO), dan konfirmasi penerimaan |
+| `/api/customers` | Data pelanggan dan riwayat transaksi |
+| `/api/users` | Manajemen akun pengguna, role, dan log aktivitas |
+| `/api/reports` | Data laporan penjualan, produk, estimasi laba kotor, dan persediaan |
+| `/api/settings` | Pengaturan profil usaha, struk, dan metode pembayaran |
 
-Detail request/response tersedia di [`docs/API.md`](./docs/API.md).
+Dokumentasi parameter dan format respons tersedia di [`docs/API.md`](./docs/API.md).
 
 ---
 
-## 🚀 Menjalankan Secara Lokal
+## Instalasi dan Pengembangan Lokal
 
 ### 1. Instalasi Dependensi
-Dari root proyek:
+
 ```powershell
 npm run install:all
 ```
 
 ### 2. Konfigurasi Environment
-Salin [`backend/.env.example`](./backend/.env.example) menjadi `backend/.env`, lalu sesuaikan nilainya:
+
+Salin [`backend/.env.example`](./backend/.env.example) menjadi `backend/.env` dan sesuaikan variabel berikut:
+
 ```env
 PORT=5000
 NODE_ENV=development
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
-JWT_SECRET="ganti_dengan_secret_key_yang_kuat"
+JWT_SECRET="isi_dengan_secret_key_jwt"
 JWT_EXPIRES_IN="24h"
 FRONTEND_URL="http://localhost:5173"
 ```
-> **Catatan:** Jangan pernah melakukan commit file `.env` ke repository (sudah diabaikan oleh `.gitignore`).
 
-### 3. Setup Database (PostgreSQL / Supabase)
-- **Menggunakan Supabase / PostgreSQL eksternal:** Isi `DATABASE_URL` pada `backend/.env`, lalu sinkronkan skema dan seeder:
-  ```powershell
-  npm run db:setup
-  ```
-- **Menggunakan PostgreSQL 17 lokal proyek (`.local-pgdata` port `5433`):**
-  ```powershell
-  npm run db:start
-  npm run db:setup
-  ```
+### 3. Sinkronisasi Database dan Seeder
 
-### 4. Jalankan Server Pengembangan
-Buka 2 terminal dari root proyek:
+Untuk database PostgreSQL/Supabase eksternal:
+
+```powershell
+npm run db:setup
+```
+
+Untuk instance PostgreSQL lokal proyek (`.local-pgdata` pada port `5433`):
+
+```powershell
+npm run db:start
+npm run db:setup
+```
+
+### 4. Menjalankan Aplikasi
+
+Jalankan backend dan frontend pada dua terminal terpisah:
 
 ```powershell
 # Terminal 1 — Backend API (http://localhost:5000)
@@ -155,28 +147,33 @@ npm run dev:frontend
 
 ---
 
-## ☁️ Deployment (Vercel + Supabase)
+## Deployment (Vercel dan Supabase)
 
-Proyek ini dikonfigurasi untuk deployment full-stack di Vercel melalui [`vercel.json`](./vercel.json):
+Konfigurasi deployment didefinisikan pada [`vercel.json`](./vercel.json):
+
 - **Build Command:** `npm run db:generate && npm run build:frontend`
 - **Output Directory:** `frontend/dist`
-- **Serverless Function:** `api/index.js` (mempaketkan `backend/**` di region `hnd1`)
-- **Environment Variables pada Vercel Project Settings:**
-  - `DATABASE_URL` — Connection string PostgreSQL / Supabase (Transaction Pooler direkomendasikan untuk serverless)
-  - `JWT_SECRET` — Secret key JWT produksi
-  - `JWT_EXPIRES_IN` — Masa berlaku token (mis. `24h`)
-  - `FRONTEND_URL` — Domain produksi Vercel (untuk CORS)
-  - `NODE_ENV` — `production`
+- **Serverless Entrypoint:** `api/index.js`
+
+Variabel environment yang diperlukan pada pengaturan proyek Vercel:
+
+| Variabel | Keterangan |
+|---|---|
+| `DATABASE_URL` | Connection string PostgreSQL / Supabase (gunakan URL pooler untuk serverless) |
+| `JWT_SECRET` | Secret key untuk penandatanganan token JWT |
+| `JWT_EXPIRES_IN` | Durasi kedaluwarsa token (contoh: `24h`) |
+| `FRONTEND_URL` | URL domain produksi untuk konfigurasi CORS |
+| `NODE_ENV` | `production` |
 
 ---
 
-## 🔐 Akun Default Seeder (4 Role Pengguna)
+## Akun Default (Seeder)
 
-Password default seluruh akun hasil `npm run db:seed`: **`password123`**
+Seeder mengisi 4 akun pengguna dengan kata sandi default `password123`:
 
-| Role | Username | Email | Ringkasan Hak Akses |
+| Role | Username | Email | Hak Akses |
 |---|---|---|---|
-| **Owner** | `owner` | `owner@pocipos.id` | Akses penuh seluruh modul, pembatalan transaksi, manajemen pengguna, laporan keuangan, & pengaturan sistem. |
-| **Admin** | `admin` | `admin@pocipos.id` | Dashboard, produk & resep, kasir, persediaan, pembelian & pemasok, pelanggan, karyawan, & laporan operasional. |
-| **Kasir** | `kasir` | `kasir@pocipos.id` | Modul Kasir (POS), pilih varian & pembayaran Tunai/QRIS, pelanggan, riwayat transaksi, & cetak ulang struk. |
-| **Pengelola Stok** | `stok` | `stok@pocipos.id` | Persediaan bahan baku, stok masuk/keluar/penyesuaian, pemasok, pembelian (PO), & laporan persediaan. |
+| Owner | `owner` | `owner@pocipos.id` | Akses penuh seluruh modul, pembatalan transaksi, manajemen pengguna, dan pengaturan sistem |
+| Admin | `admin` | `admin@pocipos.id` | Dashboard, produk, kasir, persediaan, pembelian, pelanggan, karyawan, dan laporan |
+| Kasir | `kasir` | `kasir@pocipos.id` | Modul kasir (Tunai/QRIS), pelanggan, riwayat transaksi, dan cetak struk |
+| Pengelola Stok | `stok` | `stok@pocipos.id` | Persediaan bahan baku, mutasi stok, pemasok, pembelian, dan laporan persediaan |
