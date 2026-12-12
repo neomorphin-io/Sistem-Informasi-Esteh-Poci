@@ -110,7 +110,7 @@ const NAV_ITEMS = [
     roles: ['OWNER', 'ADMIN'],
   },
   {
-    label: 'Persediaan Bahan Baku',
+    label: 'Stok Bahan Baku',
     path: '/inventory',
     icon: Boxes,
     roles: ['OWNER', 'ADMIN', 'PENGELOLA_STOK'],
@@ -210,7 +210,7 @@ export default function MainLayout() {
         } w-64 ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
         {/* Brand Header */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {settings?.logoUrl ? (
               <img
@@ -254,7 +254,7 @@ export default function MainLayout() {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto py-2.5 px-3 space-y-0.5">
           {visibleNav.map((item) => {
             const Icon = item.icon;
             return (
@@ -266,7 +266,7 @@ export default function MainLayout() {
                 onTouchStart={() => warmRoute(item.path)}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  `flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold transition-all ${
                     isActive
                       ? 'bg-poci-orange text-white shadow-md shadow-black/15'
                       : 'text-amber-50/80 hover:bg-white/10 hover:text-white'
@@ -422,7 +422,7 @@ export default function MainLayout() {
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full min-w-0 mx-auto">
           <Suspense
             fallback={
               <div className="flex items-center justify-center py-24">

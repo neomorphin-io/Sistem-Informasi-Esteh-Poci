@@ -332,9 +332,9 @@ export default function CashierPage() {
   }
 
   const cartPanelContent = (
-    <div className="bg-white rounded-3xl shadow-card border border-stone-100 flex flex-col h-full overflow-hidden">
-      {/* Top Customer Card matching PDF Page 3 (Leila Ahmadi pill card) */}
-      <div className="p-4 border-b border-stone-100 space-y-3">
+    <div className="bg-white rounded-3xl shadow-card border border-stone-100 flex flex-col h-full min-h-0 overflow-hidden">
+      {/* Top Customer Card matching PDF Page 3 */}
+      <div className="shrink-0 p-3.5 sm:p-4 border-b border-stone-100 space-y-2.5">
         {selectedCustomer ? (
           <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-rose-50/80 border border-rose-200/70">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -384,7 +384,7 @@ export default function CashierPage() {
       </div>
 
       {/* Cart Items List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[38vh] xl:max-h-[360px]">
+      <div className="flex-1 min-h-[110px] overflow-y-auto p-3.5 sm:p-4 space-y-2.5 xl:max-h-[340px]">
         {cart.length === 0 ? (
           <div className="py-10 text-center">
             <ShoppingCart className="w-9 h-9 text-stone-300 mx-auto mb-2" />
@@ -465,7 +465,7 @@ export default function CashierPage() {
       )}
 
       {/* Payment Method & Calculation Footer */}
-      <div className="p-4 bg-stone-50/70 border-t border-stone-100 space-y-3">
+      <div className="shrink-0 p-3.5 sm:p-4 bg-stone-50/70 border-t border-stone-100 space-y-2.5">
         {/* Payment Method Selector */}
         <div>
           <label className="block text-[11px] font-bold text-stone-500 mb-1.5">
@@ -592,8 +592,8 @@ export default function CashierPage() {
   return (
     <div className="space-y-4">
       {/* Top Category Pills & Search Bar matching PDF Page 3 */}
-      <div className="bg-white rounded-2xl p-3.5 shadow-card border border-stone-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+      <div className="bg-white rounded-2xl p-3.5 shadow-card border border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
@@ -739,12 +739,12 @@ export default function CashierPage() {
         <div className="hidden xl:block xl:col-span-4 sticky top-20">{cartPanelContent}</div>
       </div>
 
-      {/* Mobile / Tablet Floating Cart Trigger */}
-      <div className="xl:hidden fixed bottom-4 inset-x-4 z-30">
+      {/* Mobile / Tablet Sticky Cart Trigger (stays inside <main>, never overlaps sidebar) */}
+      <div className="xl:hidden sticky bottom-3 z-30 pt-2">
         <button
           type="button"
           onClick={() => setMobileCartOpen(true)}
-          className="w-full py-3.5 px-5 rounded-2xl bg-poci-brown text-white shadow-elevated flex items-center justify-between font-extrabold text-sm"
+          className="w-full py-3.5 px-5 rounded-2xl bg-poci-brown hover:bg-poci-brown-dark text-white shadow-elevated flex items-center justify-between font-extrabold text-sm transition"
         >
           <span className="flex items-center gap-2.5">
             <ShoppingCart className="w-5 h-5 text-poci-orange" />
@@ -754,21 +754,27 @@ export default function CashierPage() {
         </button>
       </div>
 
-      {/* Mobile Cart Slide-over Modal */}
+      {/* Mobile / Tablet Cart Slide-over Modal */}
       {mobileCartOpen && (
-        <div className="xl:hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-[1px] flex justify-end">
-          <div className="w-full max-w-md bg-poci-cream h-full p-3 flex flex-col">
-            <div className="flex items-center justify-between px-2 pb-2">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileCartOpen(false);
+          }}
+          className="xl:hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-[1px] flex justify-end"
+        >
+          <div className="w-full max-w-md bg-poci-cream h-full p-3 flex flex-col min-h-0">
+            <div className="shrink-0 flex items-center justify-between px-2 pb-2">
               <span className="font-extrabold text-sm text-poci-brown">Detail Pesanan</span>
               <button
                 type="button"
                 onClick={() => setMobileCartOpen(false)}
+                aria-label="Tutup keranjang"
                 className="p-1.5 rounded-full bg-white text-stone-600"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto">{cartPanelContent}</div>
+            <div className="flex-1 min-h-0">{cartPanelContent}</div>
           </div>
         </div>
       )}

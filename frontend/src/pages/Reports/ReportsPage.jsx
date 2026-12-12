@@ -32,6 +32,7 @@ export default function ReportsPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
 
+  const isOwner = user?.role === 'OWNER';
   const isStockOnly = user?.role === 'PENGELOLA_STOK';
   const [activeTab, setActiveTab] = useState(isStockOnly ? 'inventory' : 'sales');
   const [startDate, setStartDate] = useState(daysAgoISO(29));
@@ -108,7 +109,7 @@ export default function ReportsPage() {
       desc: 'Total pendapatan, estimasi HPP, estimasi laba kotor & margin',
       icon: DollarSign,
       tone: 'bg-sky-50 text-sky-700',
-      hidden: isStockOnly,
+      hidden: !isOwner,
     },
     {
       id: 'inventory',
@@ -128,7 +129,11 @@ export default function ReportsPage() {
           <div>
             <h3 className="text-xl font-extrabold text-stone-900">Laporan</h3>
             <p className="text-xs text-stone-500">
-              Analisis data penjualan, produk, estimasi laba kotor, dan inventori bahan baku
+              {isStockOnly
+                ? 'Pemantauan stok bahan baku, batas minimum, dan nilai persediaan'
+                : isOwner
+                ? 'Analisis data penjualan, produk, estimasi laba kotor, dan inventori bahan baku'
+                : 'Analisis data penjualan, performa produk, dan inventori bahan baku'}
             </p>
           </div>
 
@@ -178,8 +183,18 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* 4 Selectable Report Cards matching PDF Page 7 Top */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* Selectable Report Cards matching role permissions */}
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            reportCards.length === 1
+              ? ''
+              : reportCards.length === 2
+              ? 'sm:grid-cols-2'
+              : reportCards.length === 3
+              ? 'sm:grid-cols-3'
+              : 'sm:grid-cols-2 xl:grid-cols-4'
+          }`}
+        >
           {reportCards.map((card) => {
             const Icon = card.icon;
             const active = activeTab === card.id;
@@ -206,9 +221,13 @@ export default function ReportsPage() {
           })}
         </div>
 
-        {/* 4 Big Metric Cards matching PDF Page 7 Top */}
+        {/* Big Metric Cards (HPP & Laba Kotor khusus Owner) */}
         {!isStockOnly && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${
+              isOwner ? 'xl:grid-cols-4' : 'xl:grid-cols-2'
+            }`}
+          >
             <div className="p-4 rounded-2xl border border-stone-100 bg-stone-50/50">
               <div className="flex items-center justify-between text-xs text-stone-500 font-semibold">
                 <span>Total Transaksi</span>
@@ -229,25 +248,29 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-stone-100 bg-stone-50/50">
-              <div className="flex items-center justify-between text-xs text-stone-500 font-semibold">
-                <span>Estimasi HPP</span>
-                <DollarSign className="w-3.5 h-3.5 text-poci-orange" />
-              </div>
-              <p className="text-2xl font-extrabold text-stone-900 mt-2">
-                {formatRupiah(summary.estimatedCogs || 0)}
-              </p>
-            </div>
+            {isOwner && (
+              <>
+                <div className="p-4 rounded-2xl border border-stone-100 bg-stone-50/50">
+                  <div className="flex items-center justify-between text-xs text-stone-500 font-semibold">
+                    <span>Estimasi HPP</span>
+                    <DollarSign className="w-3.5 h-3.5 text-poci-orange" />
+                  </div>
+                  <p className="text-2xl font-extrabold text-stone-900 mt-2">
+                    {formatRupiah(summary.estimatedCogs || 0)}
+                  </p>
+                </div>
 
-            <div className="p-4 rounded-2xl border border-stone-100 bg-stone-50/50">
-              <div className="flex items-center justify-between text-xs text-stone-500 font-semibold">
-                <span>Estimasi Laba Kotor ({summary.profitMargin || 0}%)</span>
-                <TrendingUp className="w-3.5 h-3.5 text-poci-brown" />
-              </div>
-              <p className="text-2xl font-extrabold text-poci-green mt-2">
-                {formatRupiah(summary.estimatedGrossProfit || 0)}
-              </p>
-            </div>
+                <div className="p-4 rounded-2xl border border-stone-100 bg-stone-50/50">
+                  <div className="flex items-center justify-between text-xs text-stone-500 font-semibold">
+                    <span>Estimasi Laba Kotor ({summary.profitMargin || 0}%)</span>
+                    <TrendingUp className="w-3.5 h-3.5 text-poci-brown" />
+                  </div>
+                  <p className="text-2xl font-extrabold text-poci-green mt-2">
+                    {formatRupiah(summary.estimatedGrossProfit || 0)}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         )}
 

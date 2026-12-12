@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Printer, CheckCircle2, X, CupSoda } from 'lucide-react';
 import { formatRupiah, formatDate, resolveAssetUrl } from '../utils/formatters';
 
 export default function ReceiptModal({ open, onClose, transaction, settings, onNewOrder }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open || !transaction) return null;
 
   const bizName = settings?.businessName || 'ES TEH POCI NUSANTARA';

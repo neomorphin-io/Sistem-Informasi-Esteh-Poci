@@ -2,6 +2,45 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+export function getStoredToken() {
+  return localStorage.getItem('pocipos_token') || sessionStorage.getItem('pocipos_token');
+}
+
+export function getStoredUser() {
+  try {
+    const raw = localStorage.getItem('pocipos_user') || sessionStorage.getItem('pocipos_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuth(token, user, rememberMe = true) {
+  localStorage.removeItem('pocipos_token');
+  localStorage.removeItem('pocipos_user');
+  sessionStorage.removeItem('pocipos_token');
+  sessionStorage.removeItem('pocipos_user');
+
+  const target = rememberMe ? localStorage : sessionStorage;
+  if (token) target.setItem('pocipos_token', token);
+  if (user) target.setItem('pocipos_user', JSON.stringify(user));
+}
+
+export function updateStoredUser(user) {
+  if (localStorage.getItem('pocipos_token')) {
+    localStorage.setItem('pocipos_user', JSON.stringify(user));
+  } else if (sessionStorage.getItem('pocipos_token')) {
+    sessionStorage.setItem('pocipos_user', JSON.stringify(user));
+  }
+}
+
+export function clearStoredAuth() {
+  localStorage.removeItem('pocipos_token');
+  localStorage.removeItem('pocipos_user');
+  sessionStorage.removeItem('pocipos_token');
+  sessionStorage.removeItem('pocipos_user');
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30000,
@@ -9,7 +48,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('pocipos_token');
+    const token = getStoredToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -24,8 +63,7 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const url = error.config?.url || '';
     if (status === 401 && !url.includes('/auth/login')) {
-      localStorage.removeItem('pocipos_token');
-      localStorage.removeItem('pocipos_user');
+      clearStoredAuth();
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
@@ -58,7 +96,7 @@ function normalizeParams(params) {
 }
 
 function cacheKey(url, config) {
-  const token = localStorage.getItem('pocipos_token') || '';
+  const token = getStoredToken() || '';
   return `${token.slice(-16)}|${url}|${normalizeParams(config?.params)}`;
 }
 

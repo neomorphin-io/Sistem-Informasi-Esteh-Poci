@@ -114,7 +114,7 @@ export default function TransactionsPage() {
   return (
     <div className="space-y-5">
       {/* Main Rounded White Card matching PDF Page 5 Top (Order History) */}
-      <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100 space-y-5">
+      <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100 space-y-5 min-w-0">
         {/* Search & Filter Toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-stone-100">
           <div className="relative flex-1 max-w-md">
@@ -208,8 +208,8 @@ export default function TransactionsPage() {
           />
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="overflow-x-auto w-full">
+              <table className="w-full min-w-[760px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-stone-100 text-[11px] font-bold text-stone-400 uppercase">
                     <th className="py-3.5 pr-3">Order ID / No. Transaksi</th>
@@ -279,13 +279,13 @@ export default function TransactionsPage() {
                             </div>
                           )}
                         </td>
-                        <td className="py-3.5 pl-3 text-right">
+                        <td className="py-3.5 pl-3 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               title="Lihat Detail & Cetak Ulang Struk"
                               onClick={() => setSelectedTx(tx)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-poci-cream hover:bg-poci-cream-dark text-poci-brown font-bold text-[11px] transition"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-poci-cream hover:bg-poci-cream-dark text-poci-brown font-bold text-[11px] whitespace-nowrap transition"
                             >
                               <Printer className="w-3.5 h-3.5" />
                               Struk

@@ -424,6 +424,19 @@ async function main() {
       },
       include: { variants: true, recipes: true },
     });
+    // Link Jumbo (22 oz) variants explicitly to Cup Poci Jumbo 22oz (ING-006)
+    const jumboVariant = prod.variants.find((v) => v.name.toLowerCase().includes('jumbo'));
+    if (jumboVariant && ingMap['ING-006']) {
+      await prisma.productRecipe.create({
+        data: {
+          productId: prod.id,
+          variantId: jumboVariant.id,
+          ingredientId: ingMap['ING-006'].id,
+          quantity: 1,
+          notes: 'Cup ukuran Jumbo 22oz',
+        },
+      });
+    }
     createdProducts.push(prod);
   }
 

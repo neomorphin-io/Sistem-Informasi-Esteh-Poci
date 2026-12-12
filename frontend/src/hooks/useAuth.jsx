@@ -1,5 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api, { clearApiCache } from '../services/api';
+import api, {
+  clearApiCache,
+  getStoredToken,
+  getStoredUser,
+  setStoredAuth,
+  updateStoredUser,
+  clearStoredAuth,
+} from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -18,21 +25,14 @@ export function getDefaultRouteForRole(role) {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('pocipos_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(() => getStoredUser());
   const [settings, setSettings] = useState(null);
   // Bila sesi sudah tersimpan di perangkat, langsung tampilkan aplikasi dan
   // validasi profil di latar belakang (tanpa layar loading penuh).
   const [loading, setLoading] = useState(() => !user);
 
   const refreshProfile = useCallback(async () => {
-    const token = localStorage.getItem('pocipos_token');
+    const token = getStoredToken();
     if (!token) {
       setLoading(false);
       return;
@@ -42,10 +42,9 @@ export function AuthProvider({ children }) {
       const { user: fetchedUser, settings: fetchedSettings } = res.data.data;
       setUser(fetchedUser);
       setSettings(fetchedSettings);
-      localStorage.setItem('pocipos_user', JSON.stringify(fetchedUser));
+      updateStoredUser(fetchedUser);
     } catch {
-      localStorage.removeItem('pocipos_token');
-      localStorage.removeItem('pocipos_user');
+      clearStoredAuth();
       setUser(null);
     } finally {
       setLoading(false);
@@ -56,12 +55,11 @@ export function AuthProvider({ children }) {
     refreshProfile();
   }, [refreshProfile]);
 
-  const login = async (identifier, password) => {
+  const login = async (identifier, password, rememberMe = true) => {
     const res = await api.post('/auth/login', { identifier, password });
     const { token, user: loggedUser, settings: bizSettings } = res.data.data;
     clearApiCache();
-    localStorage.setItem('pocipos_token', token);
-    localStorage.setItem('pocipos_user', JSON.stringify(loggedUser));
+    setStoredAuth(token, loggedUser, rememberMe);
     setUser(loggedUser);
     setSettings(bizSettings);
     return loggedUser;
@@ -73,8 +71,7 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore network error on logout
     } finally {
-      localStorage.removeItem('pocipos_token');
-      localStorage.removeItem('pocipos_user');
+      clearStoredAuth();
       clearApiCache();
       setUser(null);
     }
@@ -82,7 +79,7 @@ export function AuthProvider({ children }) {
 
   const updateLocalUser = (nextUser) => {
     setUser(nextUser);
-    localStorage.setItem('pocipos_user', JSON.stringify(nextUser));
+    updateStoredUser(nextUser);
   };
 
   return (

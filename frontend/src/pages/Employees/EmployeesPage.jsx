@@ -67,24 +67,29 @@ export default function EmployeesPage() {
   const [resetUser, setResetUser] = useState(null);
   const [newPassword, setNewPassword] = useState('');
 
+  const isOwner = currentUser?.role === 'OWNER';
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const [uRes, rRes, lRes] = await Promise.all([
+      const requests = [
         api.get('/users', { params: { search, role: roleFilter } }),
         api.get('/users/roles'),
-        api.get('/users/activity-logs', { params: { limit: 80 } }),
-      ]);
+      ];
+      if (isOwner) {
+        requests.push(api.get('/users/activity-logs', { params: { limit: 80 } }));
+      }
+      const [uRes, rRes, lRes] = await Promise.all(requests);
       setUsers(uRes.data.data || []);
       setRoles(rRes.data.data || []);
-      setLogs(lRes.data.data || []);
+      setLogs(lRes?.data?.data || []);
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [search, roleFilter]);
+  }, [search, roleFilter, isOwner]);
 
   useEffect(() => {
     loadData();
@@ -212,18 +217,20 @@ export default function EmployeesPage() {
               <Users className="w-3.5 h-3.5" />
               Daftar Akun ({users.length})
             </button>
-            <button
-              type="button"
-              onClick={() => setTab('logs')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
-                tab === 'logs'
-                  ? 'bg-poci-brown text-white'
-                  : 'bg-poci-cream text-stone-600 hover:bg-poci-cream-dark'
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5" />
-              Aktivitas Pengguna
-            </button>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={() => setTab('logs')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
+                  tab === 'logs'
+                    ? 'bg-poci-brown text-white'
+                    : 'bg-poci-cream text-stone-600 hover:bg-poci-cream-dark'
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                Aktivitas Pengguna
+              </button>
+            )}
           </div>
         </div>
 
@@ -321,39 +328,43 @@ export default function EmployeesPage() {
                         {u.lastLoginAt ? formatDate(u.lastLoginAt, true) : 'Belum pernah'}
                       </td>
                       <td className="py-3.5 pl-3 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            title="Edit Pengguna"
-                            onClick={() => openEdit(u)}
-                            className="p-2 rounded-lg text-stone-500 hover:text-poci-brown hover:bg-stone-100"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            title="Reset Password"
-                            onClick={() => {
-                              setResetUser(u);
-                              setNewPassword('');
-                            }}
-                            className="p-2 rounded-lg text-stone-500 hover:text-poci-orange-dark hover:bg-poci-orange-soft"
-                          >
-                            <KeyRound className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            title={u.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
-                            onClick={() => handleToggleActive(u)}
-                            className={`p-2 rounded-lg transition ${
-                              u.isActive
-                                ? 'text-stone-400 hover:text-poci-red hover:bg-poci-red-soft'
-                                : 'text-poci-green hover:bg-poci-green-soft'
-                            }`}
-                          >
-                            <Power className="w-4 h-4" />
-                          </button>
-                        </div>
+                        {!isOwner && u.role === 'OWNER' ? (
+                          <StatusBadge variant="neutral">Dilindungi</StatusBadge>
+                        ) : (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              title="Edit Pengguna"
+                              onClick={() => openEdit(u)}
+                              className="p-2 rounded-lg text-stone-500 hover:text-poci-brown hover:bg-stone-100"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Reset Password"
+                              onClick={() => {
+                                setResetUser(u);
+                                setNewPassword('');
+                              }}
+                              className="p-2 rounded-lg text-stone-500 hover:text-poci-orange-dark hover:bg-poci-orange-soft"
+                            >
+                              <KeyRound className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              title={u.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
+                              onClick={() => handleToggleActive(u)}
+                              className={`p-2 rounded-lg transition ${
+                                u.isActive
+                                  ? 'text-stone-400 hover:text-poci-red hover:bg-poci-red-soft'
+                                  : 'text-poci-green hover:bg-poci-green-soft'
+                              }`}
+                            >
+                              <Power className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}

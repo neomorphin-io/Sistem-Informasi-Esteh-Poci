@@ -337,29 +337,29 @@ export default function ProductsPage() {
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100">
         {/* Top Tabs & Action Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-stone-100">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('products')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
                 activeTab === 'products'
                   ? 'bg-poci-brown text-white shadow-sm'
                   : 'bg-poci-cream text-stone-600 hover:bg-poci-cream-dark'
               }`}
             >
-              <CupSoda className="w-4 h-4" />
+              <CupSoda className="w-4 h-4 shrink-0" />
               Daftar Produk ({products.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('categories')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
                 activeTab === 'categories'
                   ? 'bg-poci-brown text-white shadow-sm'
                   : 'bg-poci-cream text-stone-600 hover:bg-poci-cream-dark'
               }`}
             >
-              <FolderKanban className="w-4 h-4" />
+              <FolderKanban className="w-4 h-4 shrink-0" />
               Kategori ({categories.length})
             </button>
           </div>
@@ -531,7 +531,7 @@ export default function ProductsPage() {
                             <button
                               type="button"
                               onClick={() => openRecipeModal(prod)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-poci-orange-soft hover:bg-poci-orange hover:text-white text-poci-orange-dark font-bold text-[11px] transition"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-poci-orange-soft hover:bg-poci-orange hover:text-white text-poci-orange-dark font-bold text-[11px] whitespace-nowrap transition"
                             >
                               <FlaskConical className="w-3.5 h-3.5" />
                               {prod.recipes?.length || 0} Bahan

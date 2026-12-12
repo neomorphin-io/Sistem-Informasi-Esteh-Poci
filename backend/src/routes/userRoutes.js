@@ -22,7 +22,7 @@ router.get(
 );
 
 router.get('/roles', authorizeRoles('OWNER', 'ADMIN'), userController.listRoles);
-router.get('/activity-logs', authorizeRoles('OWNER', 'ADMIN'), userController.listActivityLogs);
+router.get('/activity-logs', authorizeRoles('OWNER'), userController.listActivityLogs);
 router.get('/', authorizeRoles('OWNER', 'ADMIN'), userController.listUsers);
 router.post('/', authorizeRoles('OWNER', 'ADMIN'), userController.createUser);
 router.put('/:id', authorizeRoles('OWNER', 'ADMIN'), userController.updateUser);

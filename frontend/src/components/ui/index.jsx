@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
 
 export function StatusBadge({ variant = 'neutral', children, dot = false }) {
@@ -24,7 +24,7 @@ export function StatusBadge({ variant = 'neutral', children, dot = false }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${
         styles[variant] || styles.neutral
       }`}
     >
@@ -66,29 +66,48 @@ export function StatCard({ title, value, subtitle, icon: Icon, tone = 'orange' }
 }
 
 export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'max-w-xl', footer }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-stone-900/45 backdrop-blur-[2px]">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-stone-900/45 backdrop-blur-[2px]"
+    >
       <div
-        className={`bg-white w-full ${maxWidth} rounded-3xl shadow-elevated border border-stone-100 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150`}
+        role="dialog"
+        aria-modal="true"
+        className={`bg-white w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-3xl shadow-elevated border border-stone-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-stone-100">
+        <div className="shrink-0 flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-stone-100">
           <div>
-            <h3 className="text-lg font-bold text-stone-800">{title}</h3>
+            <h3 className="text-base sm:text-lg font-bold text-stone-800">{title}</h3>
             {subtitle && <p className="text-xs text-stone-500 mt-0.5">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition"
+            aria-label="Tutup modal"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6 max-h-[78vh] overflow-y-auto">{children}</div>
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6">{children}</div>
         {footer && (
-          <div className="px-6 py-4 bg-stone-50/80 border-t border-stone-100 flex items-center justify-end gap-2.5">
+          <div className="shrink-0 px-5 sm:px-6 py-3.5 bg-stone-50/80 border-t border-stone-100 flex items-center justify-end gap-2.5">
             {footer}
           </div>
         )}
