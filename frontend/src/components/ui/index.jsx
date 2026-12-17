@@ -56,7 +56,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, tone = 'orange' }
       )}
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-stone-500 truncate">{title}</p>
-        <p className="text-xl sm:text-2xl font-extrabold text-stone-800 tracking-tight mt-0.5 truncate">
+        <p className="text-xl sm:text-2xl font-extrabold text-stone-800 tracking-tight mt-0.5 truncate tabular-nums">
           {value}
         </p>
         {subtitle && <p className="text-[11px] text-stone-400 mt-0.5 truncate">{subtitle}</p>}

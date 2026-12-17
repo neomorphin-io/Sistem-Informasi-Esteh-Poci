@@ -85,10 +85,14 @@ const createIngredient = asyncHandler(async (req, res) => {
     throw new AppError('Satuan bahan baku wajib diisi (contoh: gram, ml, pcs).', 400);
   }
 
-  const count = await prisma.ingredient.count();
-  const autoCode = code && String(code).trim()
-    ? String(code).trim().toUpperCase()
-    : `ING-${String(count + 1).padStart(3, '0')}`;
+  let autoCode = code && String(code).trim() ? String(code).trim().toUpperCase() : '';
+  if (!autoCode) {
+    const lastIng = await prisma.ingredient.findFirst({
+      orderBy: { id: 'desc' },
+      select: { id: true },
+    });
+    autoCode = `ING-${String((lastIng?.id || 0) + 1).padStart(3, '0')}`;
+  }
 
   const initialStock = Math.max(0, Number(currentStock || 0));
 

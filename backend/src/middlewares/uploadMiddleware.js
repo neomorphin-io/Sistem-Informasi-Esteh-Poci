@@ -29,11 +29,11 @@ if (isServerless) {
 }
 
 const fileFilter = (_req, file, cb) => {
-  const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+  const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new AppError('Format gambar tidak didukung. Gunakan JPG, PNG, WEBP, atau SVG.', 400), false);
+    cb(new AppError('Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.', 400), false);
   }
 };
 

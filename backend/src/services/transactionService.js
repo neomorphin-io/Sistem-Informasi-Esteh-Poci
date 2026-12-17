@@ -128,7 +128,14 @@ async function createSaleTransaction({
       });
     }
 
-    const parsedDiscount = Math.max(0, Number(discountAmount || 0));
+    const rawDiscount =
+      discountAmount === undefined || discountAmount === null || discountAmount === ''
+        ? 0
+        : Number(discountAmount);
+    if (!Number.isFinite(rawDiscount) || rawDiscount < 0) {
+      throw new AppError('Diskon transaksi tidak valid.', 400);
+    }
+    const parsedDiscount = Number(rawDiscount.toFixed(2));
     if (parsedDiscount > subtotal) {
       throw new AppError('Diskon tidak boleh melebihi subtotal transaksi.', 400);
     }

@@ -1,23 +1,22 @@
 function formatDateCode(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}${m}${d}`;
+  // Pakai zona waktu outlet (WIB) agar pergantian tanggal di server UTC akurat
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' })
+    .format(date)
+    .replace(/-/g, '');
 }
 
-async function generateTransactionNumber(tx) {
-  const todayCode = formatDateCode();
-  const prefix = `TRX-${todayCode}-`;
-  const lastTx = await tx.transaction.findFirst({
-    where: { transactionNumber: { startsWith: prefix } },
-    orderBy: { transactionNumber: 'desc' },
-    select: { transactionNumber: true },
+async function generateSequenceCode(tx, delegate, field, codePrefix) {
+  const prefix = `${codePrefix}-${formatDateCode()}-`;
+  const lastRecord = await tx[delegate].findFirst({
+    where: { [field]: { startsWith: prefix } },
+    orderBy: { [field]: 'desc' },
+    select: { [field]: true },
   });
 
   let nextSeq = 1;
-  if (lastTx && lastTx.transactionNumber) {
-    const parts = lastTx.transactionNumber.split('-');
-    const lastNum = parseInt(parts[2], 10);
+  const lastCode = lastRecord?.[field];
+  if (lastCode) {
+    const lastNum = parseInt(lastCode.split('-')[2], 10);
     if (!Number.isNaN(lastNum)) {
       nextSeq = lastNum + 1;
     }
@@ -25,25 +24,11 @@ async function generateTransactionNumber(tx) {
   return `${prefix}${String(nextSeq).padStart(4, '0')}`;
 }
 
-async function generatePurchaseNumber(tx) {
-  const todayCode = formatDateCode();
-  const prefix = `PO-${todayCode}-`;
-  const lastPo = await tx.purchase.findFirst({
-    where: { purchaseNumber: { startsWith: prefix } },
-    orderBy: { purchaseNumber: 'desc' },
-    select: { purchaseNumber: true },
-  });
+const generateTransactionNumber = (tx) =>
+  generateSequenceCode(tx, 'transaction', 'transactionNumber', 'TRX');
 
-  let nextSeq = 1;
-  if (lastPo && lastPo.purchaseNumber) {
-    const parts = lastPo.purchaseNumber.split('-');
-    const lastNum = parseInt(parts[2], 10);
-    if (!Number.isNaN(lastNum)) {
-      nextSeq = lastNum + 1;
-    }
-  }
-  return `${prefix}${String(nextSeq).padStart(4, '0')}`;
-}
+const generatePurchaseNumber = (tx) =>
+  generateSequenceCode(tx, 'purchase', 'purchaseNumber', 'PO');
 
 module.exports = {
   generateTransactionNumber,

@@ -73,7 +73,7 @@ export default function ReceiptModal({ open, onClose, transaction, settings, onN
               {phone && <p className="text-[10px] text-stone-500">Telp: {phone}</p>}
             </div>
 
-            <div className="py-2.5 border-b border-dashed border-stone-300 space-y-1 text-[11px]">
+            <div className="py-2.5 border-b border-dashed border-stone-300 space-y-1 text-[11px] tabular-nums">
               <div className="flex justify-between">
                 <span>No. Struk</span>
                 <span className="font-bold">{transaction.transactionNumber}</span>
@@ -121,7 +121,7 @@ export default function ReceiptModal({ open, onClose, transaction, settings, onN
               ))}
             </div>
 
-            <div className="py-2.5 border-b border-dashed border-stone-300 space-y-1 text-[11px]">
+            <div className="py-2.5 border-b border-dashed border-stone-300 space-y-1 text-[11px] tabular-nums">
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span>{formatRupiah(transaction.subtotal)}</span>

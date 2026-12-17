@@ -11,11 +11,16 @@ const app = express();
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow local Vite dev server & configured origin
-      if (!origin || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1') || origin === env.frontendUrl) {
+      if (
+        !origin ||
+        origin.startsWith('http://localhost') ||
+        origin.startsWith('http://127.0.0.1') ||
+        origin === env.frontendUrl ||
+        origin.endsWith('.vercel.app')
+      ) {
         return callback(null, true);
       }
-      return callback(null, true);
+      return callback(new Error('Origin tidak diizinkan oleh kebijakan CORS.'));
     },
     credentials: true,
   })

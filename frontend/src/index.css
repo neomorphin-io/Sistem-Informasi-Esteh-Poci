@@ -2,12 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Primitive tokens */
+  --poci-brown-500: #693D2A;
+  --poci-brown-700: #4E2C1E;
+  --poci-orange-500: #D98B48;
+  --poci-cream-100: #F7F1E8;
+  --poci-ink-900: #29201B;
+  --poci-green-600: #39845C;
+  --poci-red-500: #D9534F;
+
+  /* Semantic tokens */
+  --color-brand: var(--poci-brown-500);
+  --color-accent: var(--poci-orange-500);
+  --color-canvas: var(--poci-cream-100);
+  --color-surface: #FFFFFF;
+  --color-ink: var(--poci-ink-900);
+  --color-focus-ring: var(--poci-orange-500);
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F7F1E8;
-    color: #29201B;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    caret-color: var(--color-brand);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom subtle scrollbars */
