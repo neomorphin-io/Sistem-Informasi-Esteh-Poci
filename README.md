@@ -45,7 +45,9 @@ Sistem Informasi Manajemen Penjualan dan Persediaan untuk operasional single-out
 │   │   ├── layouts/            # Layout utama aplikasi (desktop, tablet, mobile)
 │   │   ├── pages/              # Halaman modul aplikasi
 │   │   ├── services/           # Konfigurasi Axios client dan interceptor
-│   │   └── utils/              # Utilitas format mata uang, tanggal, dan ekspor dokumen
+│   │   ├── utils/              # Utilitas format mata uang, tanggal, dan ekspor dokumen
+│   │   ├── index.css           # Token desain CSS dan styling global
+│   │   └── pageLoaders.js      # Lazy-loading dan preloading chunk halaman
 │   ├── index.html
 │   └── package.json
 ├── database/
@@ -70,7 +72,7 @@ Skema PostgreSQL dikelola melalui [`backend/prisma/schema.prisma`](./backend/pri
 - **Persediaan & Pembelian:** `stock_movements`, `suppliers`, `purchases`, `purchase_details`
 - **Pengaturan:** `business_settings`
 
-Proses penyimpanan transaksi penjualan, pengurangan stok bahan baku berdasarkan resep varian produk, serta pencatatan mutasi stok dijalankan dalam satu blok `prisma.$transaction` untuk menjaga konsistensi data.
+Proses penyimpanan transaksi penjualan, pengurangan stok bahan baku berdasarkan resep varian produk, serta pencatatan mutasi stok dijalankan dalam satu blok `prisma.$transaction` untuk menjaga konsistensi data. Penomoran transaksi (`TRX-YYYYMMDD-xxxx`) dan pembelian (`PO-YYYYMMDD-xxxx`) menggunakan zona waktu `Asia/Jakarta` (WIB).
 
 ---
 
@@ -159,10 +161,12 @@ Variabel environment yang diperlukan pada pengaturan proyek Vercel:
 | Variabel | Keterangan |
 |---|---|
 | `DATABASE_URL` | Connection string PostgreSQL / Supabase (gunakan URL pooler untuk serverless) |
-| `JWT_SECRET` | Secret key untuk penandatanganan token JWT |
+| `JWT_SECRET` | Secret key untuk penandatanganan token JWT (**wajib** diisi di `production`) |
 | `JWT_EXPIRES_IN` | Durasi kedaluwarsa token (contoh: `24h`) |
-| `FRONTEND_URL` | URL domain produksi untuk konfigurasi CORS |
+| `FRONTEND_URL` | URL domain produksi untuk validasi CORS (selain `*.vercel.app` dan `localhost`) |
 | `NODE_ENV` | `production` |
+
+> Unggahan gambar produk dan logo usaha melalui API dibatasi pada format raster (`JPG`, `PNG`, `WEBP`) maksimal 4 MB.
 
 ---
 
