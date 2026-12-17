@@ -6,7 +6,6 @@ const { uploadImage } = require('../middlewares/uploadMiddleware');
 
 const router = express.Router();
 
-// Categories
 router.get('/categories', authenticate, categoryController.listCategories);
 router.post(
   '/categories',
@@ -27,7 +26,6 @@ router.delete(
   categoryController.deleteCategory
 );
 
-// Products
 router.get('/', authenticate, productController.listProducts);
 router.get('/:id', authenticate, productController.getProductById);
 router.post(

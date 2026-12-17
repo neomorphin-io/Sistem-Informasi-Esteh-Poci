@@ -131,7 +131,6 @@ const createPurchase = asyncHandler(async (req, res) => {
       },
     });
 
-    // Business Rule 7: Stok bahan baku hanya bertambah setelah pembelian dikonfirmasi diterima
     if (receiveImmediately) {
       for (const det of po.details) {
         const ing = det.ingredient;

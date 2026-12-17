@@ -48,7 +48,6 @@ export default function InventoryPage() {
   const [search, setSearch] = useState('');
   const [movementFilterType, setMovementFilterType] = useState('all');
 
-  // Add / Edit Ingredient Modal
   const [ingModalOpen, setIngModalOpen] = useState(false);
   const [editingIng, setEditingIng] = useState(null);
   const [ingForm, setIngForm] = useState({
@@ -60,7 +59,6 @@ export default function InventoryPage() {
     notes: '',
   });
 
-  // Record Stock Movement Modal (IN / OUT / ADJUSTMENT)
   const [moveModalOpen, setMoveModalOpen] = useState(false);
   const [moveForm, setMoveForm] = useState({
     ingredientId: '',
@@ -99,7 +97,6 @@ export default function InventoryPage() {
 
   const lowStockItems = ingredients.filter((i) => i.status !== 'SAFE');
 
-  // Chart data matching PDF Page 4 (Green healthy bars vs Red low-stock bars)
   const chartData = ingredients.slice(0, 15).map((ing) => ({
     name: ing.name.length > 13 ? `${ing.name.slice(0, 12)}…` : ing.name,
     fullName: ing.name,
@@ -191,9 +188,7 @@ export default function InventoryPage() {
 
   return (
     <div className="space-y-5">
-      {/* Main Container Card matching PDF Page 4 (Stock des ingrédients) */}
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100 space-y-6">
-        {/* Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-xl font-extrabold text-stone-900">Stok Bahan Baku</h3>
@@ -241,7 +236,6 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        {/* 3 Pastel Summary Banner Cards matching PDF Page 4 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-2xl p-4 bg-[#EAF6EE] border border-poci-green/15">
             <p className="text-xs font-bold text-poci-green">Nilai Persediaan Bahan</p>
@@ -265,7 +259,6 @@ export default function InventoryPage() {
 
         {activeView === 'stock' ? (
           <>
-            {/* Priority Low-Stock Alert Rows matching PDF Page 4 top rows */}
             {lowStockItems.length > 0 && (
               <div className="rounded-2xl border border-amber-200/80 bg-amber-50/35 overflow-hidden">
                 <div className="px-4 py-2.5 bg-amber-100/50 border-b border-amber-200/60 flex items-center justify-between text-xs font-bold text-amber-900">
@@ -305,7 +298,6 @@ export default function InventoryPage() {
               </div>
             )}
 
-            {/* Visual Stock Ratio Bar Chart matching PDF Page 4 (Green vs Red rounded vertical bars) */}
             {chartData.length > 0 && (
               <div className="p-4 rounded-2xl border border-stone-100 bg-stone-50/50">
                 <div className="flex items-center justify-between mb-3">
@@ -359,7 +351,6 @@ export default function InventoryPage() {
               </div>
             )}
 
-            {/* Search & Full Ingredients Table */}
             <div className="flex items-center justify-between gap-3">
               <div className="relative w-full max-w-xs">
                 <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -488,7 +479,6 @@ export default function InventoryPage() {
             )}
           </>
         ) : (
-          /* Stock Movements Log View */
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-extrabold text-stone-800">
@@ -566,7 +556,6 @@ export default function InventoryPage() {
         )}
       </div>
 
-      {/* Ingredient Create/Edit Modal */}
       <Modal
         open={ingModalOpen}
         onClose={() => setIngModalOpen(false)}
@@ -660,7 +649,6 @@ export default function InventoryPage() {
         </form>
       </Modal>
 
-      {/* Stock Movement Modal */}
       <Modal
         open={moveModalOpen}
         onClose={() => setMoveModalOpen(false)}

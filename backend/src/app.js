@@ -33,13 +33,10 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Serve uploaded images statically
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Mount REST API v1
 app.use('/api', apiRoutes);
 
-// 404 & Error Handlers
 app.use(notFoundHandler);
 app.use(errorHandler);
 

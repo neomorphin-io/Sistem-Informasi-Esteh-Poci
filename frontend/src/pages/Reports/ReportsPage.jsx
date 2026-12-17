@@ -123,7 +123,6 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header + Date Filter + Export Buttons matching PDF Page 7 Top */}
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100 space-y-6">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div>
@@ -175,7 +174,6 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Selectable Report Cards matching role permissions */}
         <div
           className={`grid grid-cols-1 gap-4 ${
             reportCards.length === 1
@@ -213,7 +211,6 @@ export default function ReportsPage() {
           })}
         </div>
 
-        {/* Big Metric Cards (HPP & Laba Kotor khusus Owner) */}
         {!isStockOnly && (
           <div
             className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${
@@ -266,7 +263,6 @@ export default function ReportsPage() {
           </div>
         )}
 
-        {/* Search inside Report Table */}
         <div className="flex items-center justify-between gap-3 pt-2 border-t border-stone-100">
           <h4 className="font-extrabold text-sm text-stone-800">
             {activeTab === 'sales' && 'Rincian Penjualan Harian & Metode Pembayaran'}
@@ -286,10 +282,8 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Active Report Detail Tables */}
         {activeTab === 'sales' && (
           <div className="space-y-6">
-            {/* Payment Method Breakdown Pills */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(reportData?.salesReport?.byPaymentMethod || []).map((pm) => (
                 <div

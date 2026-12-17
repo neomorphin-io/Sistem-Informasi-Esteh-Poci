@@ -45,7 +45,6 @@ export default function ReceiptModal({ open, onClose, transaction, settings, onN
           </button>
         </div>
 
-        {/* Printable thermal receipt area */}
         <div className="p-6 max-h-[70vh] overflow-y-auto bg-stone-50/50">
           <div
             id="printable-receipt"

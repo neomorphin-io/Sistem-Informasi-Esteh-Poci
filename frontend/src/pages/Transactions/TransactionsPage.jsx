@@ -31,7 +31,6 @@ export default function TransactionsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters (PRD 3.7)
   const [search, setSearch] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -40,10 +39,8 @@ export default function TransactionsPage() {
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
 
-  // View / Reprint Receipt
   const [selectedTx, setSelectedTx] = useState(null);
 
-  // Cancel / Void Transaction Modal (Owner / Admin)
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [restoreStock, setRestoreStock] = useState(true);
@@ -113,9 +110,7 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Main Rounded White Card matching PDF Page 5 Top (Order History) */}
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100 space-y-5 min-w-0">
-        {/* Search & Filter Toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-stone-100">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -199,7 +194,6 @@ export default function TransactionsPage() {
           </div>
         </div>
 
-        {/* Transactions Table matching PDF Page 5 Top */}
         {transactions.length === 0 ? (
           <EmptyState
             icon={ReceiptText}
@@ -322,7 +316,6 @@ export default function TransactionsPage() {
         )}
       </div>
 
-      {/* Receipt Viewer & Reprint Modal */}
       <ReceiptModal
         open={Boolean(selectedTx)}
         onClose={() => setSelectedTx(null)}
@@ -330,7 +323,6 @@ export default function TransactionsPage() {
         settings={settings}
       />
 
-      {/* Cancel Transaction Modal (Business Rule 10) */}
       <Modal
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}

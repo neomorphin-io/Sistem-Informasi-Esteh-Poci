@@ -27,8 +27,6 @@ export function getDefaultRouteForRole(role) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredUser());
   const [settings, setSettings] = useState(null);
-  // Bila sesi sudah tersimpan di perangkat, langsung tampilkan aplikasi dan
-  // validasi profil di latar belakang (tanpa layar loading penuh).
   const [loading, setLoading] = useState(() => !user);
 
   const refreshProfile = useCallback(async () => {
@@ -69,7 +67,6 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } catch {
-      // ignore network error on logout
     } finally {
       clearStoredAuth();
       clearApiCache();

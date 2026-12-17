@@ -1,8 +1,3 @@
-/**
- * Daftar loader halaman. Dipakai oleh React.lazy (code-splitting) sekaligus
- * oleh preloadAllPages() agar chunk halaman lain sudah ada di cache browser
- * sebelum pengguna mengkliknya.
- */
 export const pageLoaders = {
   Login: () => import('./pages/Auth/LoginPage'),
   Dashboard: () => import('./pages/Dashboard/DashboardPage'),

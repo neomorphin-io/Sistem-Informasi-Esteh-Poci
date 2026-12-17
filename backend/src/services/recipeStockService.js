@@ -1,17 +1,9 @@
-/**
- * Calculates required ingredients for 1 unit of (product, selectedVariant).
- * - Recipes with variantId === null apply as base recipe * (variant?.recipeMultiplier || 1)
- * - Recipes with variantId === selectedVariant.id apply directly for that variant
- * - If the selectedVariant specifies a dedicated cup (e.g. ING-006 Cup Jumbo 22oz),
- *   the base Regular cup (ING-005) is replaced rather than double-counted.
- */
 function calculateUnitRecipeRequirements(product, selectedVariant = null) {
   const multiplier = selectedVariant ? Number(selectedVariant.recipeMultiplier || 1) : 1;
   const reqMap = new Map();
 
   const recipes = product.recipes || [];
 
-  // Check if selectedVariant overrides the cup ingredient (e.g. Cup Jumbo ING-006)
   const variantHasCustomCup =
     selectedVariant &&
     recipes.some(
@@ -26,7 +18,6 @@ function calculateUnitRecipeRequirements(product, selectedVariant = null) {
       continue;
     }
 
-    // Skip base Regular cup when variant specifies its own Jumbo cup
     if (
       variantHasCustomCup &&
       r.variantId === null &&
@@ -62,10 +53,6 @@ function calculateUnitRecipeRequirements(product, selectedVariant = null) {
   return Array.from(reqMap.values());
 }
 
-/**
- * Calculates how many portions of a product (base or specific variant) can be produced
- * given current ingredient stocks. Returns null if product has no recipe configured.
- */
 function calculateMaxProducible(product, selectedVariant = null) {
   const requirements = calculateUnitRecipeRequirements(product, selectedVariant);
   if (requirements.length === 0) {

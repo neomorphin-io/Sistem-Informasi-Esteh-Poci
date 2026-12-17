@@ -10,7 +10,6 @@ const errorHandler = (err, _req, res, _next) => {
   let message = err.message || 'Terjadi kesalahan pada server.';
   let details = err.details || null;
 
-  // Prisma known errors
   if (err.code === 'P2002') {
     statusCode = 409;
     const fields = err.meta?.target ? [].concat(err.meta.target).join(', ') : 'field unik';

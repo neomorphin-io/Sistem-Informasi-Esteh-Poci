@@ -40,7 +40,6 @@ export default function PurchasesPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [expandedIds, setExpandedIds] = useState([]);
 
-  // Purchase Order Modal
   const [poModalOpen, setPoModalOpen] = useState(false);
   const [savingPo, setSavingPo] = useState(false);
   const [poForm, setPoForm] = useState({
@@ -51,7 +50,6 @@ export default function PurchasesPage() {
     items: [{ ingredientId: '', quantity: '', unitPrice: '' }],
   });
 
-  // Supplier Modal
   const [supModalOpen, setSupModalOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState(null);
   const [supForm, setSupForm] = useState({
@@ -195,7 +193,6 @@ export default function PurchasesPage() {
 
   return (
     <div className="space-y-5">
-      {/* Top Header matching PDF Page 5 Bottom (Pesto Purchase Orders) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-extrabold text-stone-900">Purchase Orders & Pemasok</h3>
@@ -255,7 +252,6 @@ export default function PurchasesPage() {
         </div>
       </div>
 
-      {/* 4 KPI Summary Cards matching PDF Page 5 Bottom */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl p-4 shadow-card border border-stone-100 flex items-center justify-between">
           <div>
@@ -297,7 +293,6 @@ export default function PurchasesPage() {
 
       {tab === 'purchases' ? (
         <>
-          {/* Filter Bar matching PDF Page 5 Bottom */}
           <div className="bg-white rounded-2xl p-3.5 shadow-card border border-stone-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <div className="relative w-full sm:w-72">
@@ -345,7 +340,6 @@ export default function PurchasesPage() {
             </div>
           </div>
 
-          {/* Expandable Purchase Order Cards matching PDF Page 5 Bottom */}
           {purchases.length === 0 ? (
             <div className="bg-white rounded-3xl p-8 shadow-card">
               <EmptyState
@@ -484,7 +478,6 @@ export default function PurchasesPage() {
           )}
         </>
       ) : (
-        /* Suppliers Directory Tab */
         <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100">
           {suppliers.length === 0 ? (
             <EmptyState title="Belum ada data pemasok" />
@@ -565,7 +558,6 @@ export default function PurchasesPage() {
         </div>
       )}
 
-      {/* Create Purchase Order Modal */}
       <Modal
         open={poModalOpen}
         onClose={() => setPoModalOpen(false)}
@@ -756,7 +748,6 @@ export default function PurchasesPage() {
         </form>
       </Modal>
 
-      {/* Supplier Modal */}
       <Modal
         open={supModalOpen}
         onClose={() => setSupModalOpen(false)}

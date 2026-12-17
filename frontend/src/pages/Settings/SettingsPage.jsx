@@ -36,7 +36,6 @@ export default function SettingsPage() {
 
   const [paymentMethods, setPaymentMethods] = useState([]);
 
-  // Own profile & password form
   const [accountForm, setAccountForm] = useState({
     fullName: user?.fullName || '',
     email: user?.email || '',
@@ -152,7 +151,6 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      {/* Horizontal Segmented Tabs matching PDF Page 7 Bottom */}
       <div className="flex flex-wrap items-center gap-1 border border-stone-200 rounded-xl p-1 bg-stone-50/70 w-fit">
         {tabs.map((t) => (
           <button
@@ -172,7 +170,6 @@ export default function SettingsPage() {
 
       {activeTab !== 'account' ? (
         <form onSubmit={handleSaveSystemSettings} className="space-y-6 text-xs">
-          {/* Section Header with Cancel & Save buttons matching PDF Page 7 Bottom */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
             <div>
               <h4 className="text-base font-extrabold text-stone-900">
@@ -290,7 +287,6 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* Company Logo Upload Row matching PDF Page 7 Bottom */}
               <div className="py-5 grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-4">
                   <p className="font-bold text-stone-800">Logo Usaha</p>
@@ -390,7 +386,6 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* Mini Live Receipt Preview */}
               <div className="lg:col-span-5 bg-stone-50 rounded-2xl p-4 border border-dashed border-stone-300 font-mono text-[11px]">
                 <p className="text-center font-sans text-[10px] font-bold text-stone-400 uppercase mb-2">
                   Pratinjau Struk
@@ -483,7 +478,6 @@ export default function SettingsPage() {
           )}
         </form>
       ) : (
-        /* Own Account & Password Tab (All Roles) */
         <form onSubmit={handleSaveMyAccount} className="space-y-5 max-w-xl text-xs">
           <div className="pb-3 border-b border-stone-100">
             <h4 className="text-base font-extrabold text-stone-900">Pengaturan Akun Pengguna</h4>

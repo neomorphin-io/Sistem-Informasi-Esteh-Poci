@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 :root {
-  /* Primitive tokens */
   --poci-brown-500: #693D2A;
   --poci-brown-700: #4E2C1E;
   --poci-orange-500: #D98B48;
@@ -12,7 +11,6 @@
   --poci-green-600: #39845C;
   --poci-red-500: #D9534F;
 
-  /* Semantic tokens */
   --color-brand: var(--poci-brown-500);
   --color-accent: var(--poci-orange-500);
   --color-canvas: var(--poci-cream-100);
@@ -39,7 +37,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -55,7 +52,6 @@
   background: rgba(105, 61, 42, 0.4);
 }
 
-/* Thermal receipt print media support */
 @media print {
   body * {
     visibility: hidden;

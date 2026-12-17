@@ -1,7 +1,6 @@
 import { formatRupiah, formatDate, formatNumber } from './formatters';
 
 export async function exportReportToExcel(reportData, activeTab, dateFilter) {
-  // Library berat dimuat hanya saat tombol Export diklik
   const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const summaryRows = [
@@ -21,7 +20,6 @@ export async function exportReportToExcel(reportData, activeTab, dateFilter) {
   const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
 
-  // Sheet Penjualan Harian
   const salesRows = (reportData.salesReport?.dailyBreakdown || []).map((row) => ({
     Tanggal: row.date,
     'Jumlah Transaksi': row.transactionCount,
@@ -36,7 +34,6 @@ export async function exportReportToExcel(reportData, activeTab, dateFilter) {
     'Penjualan Harian'
   );
 
-  // Sheet Produk
   const productRows = (reportData.productReport || []).map((p, idx) => ({
     Rank: idx + 1,
     'Nama Produk': p.productName,
@@ -52,7 +49,6 @@ export async function exportReportToExcel(reportData, activeTab, dateFilter) {
     'Produk Terlaris'
   );
 
-  // Sheet Persediaan
   const invRows = (reportData.inventoryReport?.allStock || []).map((i) => ({
     Kode: i.code,
     'Bahan Baku': i.name,
@@ -81,7 +77,6 @@ export async function exportReportToPDF(reportData, activeTab, dateFilter) {
   ]);
   const doc = new jsPDF();
 
-  // Branded Header
   doc.setFillColor(105, 61, 42); // #693D2A
   doc.rect(0, 0, 210, 32, 'F');
   doc.setTextColor(255, 255, 255);

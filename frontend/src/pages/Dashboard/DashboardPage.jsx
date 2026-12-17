@@ -108,7 +108,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Top Period & Date Filter Bar matching PDF Page 2 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white rounded-2xl px-5 py-3.5 shadow-card border border-stone-100">
         <div className="flex flex-wrap items-center gap-2">
           {[
@@ -168,7 +167,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* 4 KPI Stat Cards matching PDF Page 2 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           title="Jumlah Transaksi"
@@ -200,9 +198,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* Middle Row: Spline Revenue Chart + Category Donut Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Total Revenue Area/Spline Chart */}
         <div className="lg:col-span-8 bg-white rounded-3xl p-6 shadow-card border border-stone-100">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
@@ -285,7 +281,6 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Right: Category Revenue Donut Chart matching PDF Page 2 */}
         <div className="lg:col-span-4 bg-white rounded-3xl p-6 shadow-card border border-stone-100 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div>
@@ -356,9 +351,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Bottom Row: Recent Orders Table + Top Products / Low Stock Progress Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Recent Transactions */}
         <div className="lg:col-span-8 bg-white rounded-3xl p-6 shadow-card border border-stone-100">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
@@ -439,7 +432,6 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Right: Produk Terlaris & Peringatan Stok Minimum matching PDF Page 2 Progress Card */}
         <div className="lg:col-span-4 bg-white rounded-3xl p-6 shadow-card border border-stone-100 flex flex-col">
           <div className="flex items-center justify-between gap-2 mb-5">
             <div className="flex bg-poci-cream p-1 rounded-xl">

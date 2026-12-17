@@ -4,8 +4,6 @@ const { logActivity } = require('../utils/activityLogger');
 const { resolveUploadedFileUrl } = require('../middlewares/uploadMiddleware');
 
 async function ensureDefaultSettings() {
-  // Jalur cepat: baca ketiga data sekaligus (1 round-trip). Pembuatan data default
-  // hanya terjadi pada instalasi pertama.
   let [setting, pmCount, paymentMethods] = await Promise.all([
     prisma.businessSetting.findFirst(),
     prisma.paymentMethod.count(),

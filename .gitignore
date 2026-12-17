@@ -1,7 +1,4 @@
-# =========================================================
-# PociPOS — Root .gitignore
-# Hanya kode sumber, aset statis, skema/migrasi, & dokumen yang naik ke GitHub
-# =========================================================
+# PociPOS .gitignore
 
 # Dependencies
 node_modules/
@@ -51,7 +48,7 @@ coverage/
 *.lcov
 .nyc_output
 
-# Editor, IDE & AI Scratch Directories
+# Editor & IDE
 .vscode/*
 !.vscode/extensions.json
 .idea/

@@ -33,12 +33,10 @@ export default function CustomersPage() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
 
-  // Form Modal
   const [formOpen, setFormOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', notes: '' });
 
-  // Purchases History Modal matching PDF Page 6 Top
   const [historyCustomer, setHistoryCustomer] = useState(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
@@ -98,7 +96,6 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header Bar matching PDF Page 6 Top (Customers Overview) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-xl font-extrabold text-stone-900">Customers Overview</h3>
@@ -133,7 +130,6 @@ export default function CustomersPage() {
         </div>
       </div>
 
-      {/* 3 Overview Cards matching PDF Page 6 Top */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           title="Total Pelanggan"
@@ -162,7 +158,6 @@ export default function CustomersPage() {
         />
       </div>
 
-      {/* Customers Table */}
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100">
         {customers.length === 0 ? (
           <EmptyState
@@ -249,7 +244,6 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {/* Purchases History Modal matching PDF Page 6 Top overlay */}
       <Modal
         open={Boolean(historyCustomer)}
         onClose={() => setHistoryCustomer(null)}
@@ -321,7 +315,6 @@ export default function CustomersPage() {
         )}
       </Modal>
 
-      {/* Add / Edit Customer Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}

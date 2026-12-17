@@ -27,7 +27,6 @@ function resolveDateRange(query) {
     start.setMonth(0, 1);
     return { start, end, period: 'yearly' };
   }
-  // default: last 30 days (monthly)
   start.setDate(start.getDate() - 29);
   return { start, end, period: 'monthly' };
 }
@@ -118,7 +117,6 @@ const getDashboardData = asyncHandler(async (req, res) => {
       totalProductsSold += det.quantity;
       const lineRev = Number(det.subtotal);
 
-      // Product aggregation
       const pEntry = productAgg.get(det.productId) || {
         productId: det.productId,
         name: det.productNameSnapshot,
@@ -131,7 +129,6 @@ const getDashboardData = asyncHandler(async (req, res) => {
       pEntry.revenue = Number((pEntry.revenue + lineRev).toFixed(2));
       productAgg.set(det.productId, pEntry);
 
-      // Category aggregation
       const catName = det.product?.category?.name || 'Lainnya';
       const cEntry = categoryAgg.get(catName) || {
         name: catName,

@@ -3,10 +3,6 @@ const env = require('../config/env');
 const { prisma } = require('../config/prisma');
 const { AppError, asyncHandler } = require('../utils/apiResponse');
 
-// Cache profil pengguna per instance (TTL pendek) agar setiap request API tidak
-// perlu menembak database hanya untuk memvalidasi sesi. Perubahan status akun
-// (nonaktif / ganti role) tetap berlaku paling lambat sesudah TTL habis, dan
-// langsung bila diubah lewat instance yang sama (lihat invalidateUserCache).
 const USER_CACHE_TTL_MS = 30 * 1000;
 const userCache = new Map();
 

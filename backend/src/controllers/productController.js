@@ -252,7 +252,6 @@ const updateProduct = asyncHandler(async (req, res) => {
       if (Array.isArray(parsedVariants)) {
         const incomingIds = parsedVariants.filter((v) => v.id).map((v) => Number(v.id));
 
-        // Deactivate or remove removed variants safely
         const existingVariants = await tx.productVariant.findMany({
           where: { productId: id },
           include: { _count: { select: { transactionDetails: true } } },
@@ -400,7 +399,6 @@ const deleteOrArchiveProduct = asyncHandler(async (req, res) => {
   if (!product) throw new AppError('Produk tidak ditemukan.', 404);
 
   if (product._count.transactionDetails > 0) {
-    // Business Rule 9: Produk yang telah digunakan dalam transaksi historis tidak boleh dihapus secara permanen
     throw new AppError(
       `Produk "${product.name}" sudah tercatat dalam ${product._count.transactionDetails} riwayat transaksi sehingga tidak boleh dihapus permanen. Gunakan fitur Arsipkan / Nonaktifkan produk.`,
       400

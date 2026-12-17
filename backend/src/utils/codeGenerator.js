@@ -1,5 +1,4 @@
 function formatDateCode(date = new Date()) {
-  // Pakai zona waktu outlet (WIB) agar pergantian tanggal di server UTC akurat
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' })
     .format(date)
     .replace(/-/g, '');

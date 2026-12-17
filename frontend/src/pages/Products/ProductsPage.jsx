@@ -47,7 +47,6 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Filters
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -56,7 +55,6 @@ export default function ProductsPage() {
   const [page, setPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
 
-  // Product Form Modal
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [savingProduct, setSavingProduct] = useState(false);
@@ -73,17 +71,14 @@ export default function ProductsPage() {
     variants: [],
   });
 
-  // Dedicated Recipe Modal (PRD 3.6)
   const [recipeModalProduct, setRecipeModalProduct] = useState(null);
   const [recipeRows, setRecipeRows] = useState([]);
   const [savingRecipe, setSavingRecipe] = useState(false);
 
-  // Category Modal
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [categoryForm, setCategoryForm] = useState({ name: '', description: '' });
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'product'|'category', item }
 
   const loadData = useCallback(async () => {
@@ -319,7 +314,6 @@ export default function ProductsPage() {
     }
   };
 
-  // Compute estimated HPP from current recipe rows in Recipe Modal
   const recipeEstimatedHpp = useMemo(() => {
     return recipeRows.reduce((sum, r) => {
       const ing = ingredients.find((i) => i.id === Number(r.ingredientId));
@@ -333,9 +327,7 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Main White Card Container matching PDF Page 3 Bottom (Product Management) */}
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100">
-        {/* Top Tabs & Action Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-stone-100">
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -456,7 +448,6 @@ export default function ProductsPage() {
           )}
         </div>
 
-        {/* Tab 1: Product Listing Table matching PDF Page 3 Bottom */}
         {activeTab === 'products' ? (
           paginatedProducts.length === 0 ? (
             <EmptyState
@@ -595,7 +586,6 @@ export default function ProductsPage() {
             </>
           )
         ) : (
-          /* Tab 2: Categories Grid */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
             {categories.map((cat) => (
               <div
@@ -644,7 +634,6 @@ export default function ProductsPage() {
         )}
       </div>
 
-      {/* Add / Edit Product Modal */}
       <Modal
         open={productModalOpen}
         onClose={() => setProductModalOpen(false)}
@@ -762,7 +751,6 @@ export default function ProductsPage() {
             />
           </div>
 
-          {/* Image Upload & Quick Illustration Picker */}
           <div className="p-3.5 rounded-2xl bg-poci-cream/50 border border-stone-200/70 space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="font-bold text-stone-700">Gambar Produk</label>
@@ -805,7 +793,6 @@ export default function ProductsPage() {
             </div>
           </div>
 
-          {/* Variants Manager */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-bold text-stone-700">Varian Ukuran / Opsi Produk</label>
@@ -895,7 +882,6 @@ export default function ProductsPage() {
         </form>
       </Modal>
 
-      {/* Dedicated Product Recipe Composer Modal (PRD 3.6) */}
       <Modal
         open={Boolean(recipeModalProduct)}
         onClose={() => setRecipeModalProduct(null)}
@@ -1009,7 +995,6 @@ export default function ProductsPage() {
         </div>
       </Modal>
 
-      {/* Category Add/Edit Modal */}
       <Modal
         open={categoryModalOpen}
         onClose={() => setCategoryModalOpen(false)}

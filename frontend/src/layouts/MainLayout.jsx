@@ -24,8 +24,6 @@ import { getInitials, resolveAssetUrl } from '../utils/formatters';
 import api, { prefetch } from '../services/api';
 import { pageLoaders, preloadAllPages } from '../pageLoaders';
 
-// Data yang dipanaskan lebih dulu saat kursor menyentuh menu. Parameter harus
-// sama persis dengan yang dipakai halamannya agar cache terpakai.
 const PREFETCH_MAP = {
   '/dashboard': { chunk: 'Dashboard', calls: [['/dashboard', { params: { period: 'monthly' } }]] },
   '/cashier': {
@@ -170,8 +168,6 @@ export default function MainLayout() {
     setNotifOpen(false);
   }, [location.pathname]);
 
-  // Unduh kode semua halaman saat browser sedang menganggur, sehingga klik menu
-  // tidak perlu menunggu download chunk JavaScript lagi.
   useEffect(() => {
     preloadAllPages();
   }, []);
@@ -195,7 +191,6 @@ export default function MainLayout() {
 
   return (
     <div className="min-h-screen bg-poci-cream flex text-stone-800">
-      {/* Mobile overlay */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
@@ -203,13 +198,11 @@ export default function MainLayout() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`fixed lg:sticky top-0 left-0 z-50 h-screen bg-poci-brown text-white flex flex-col transition-all duration-200 shadow-xl lg:shadow-none ${
           collapsed ? 'lg:w-20' : 'lg:w-64'
         } w-64 ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
-        {/* Brand Header */}
         <div className="h-14 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {settings?.logoUrl ? (
@@ -253,7 +246,6 @@ export default function MainLayout() {
           </button>
         </div>
 
-        {/* Navigation Links */}
         <nav className="flex-1 overflow-y-auto py-2.5 px-3 space-y-0.5">
           {visibleNav.map((item) => {
             const Icon = item.icon;
@@ -287,7 +279,6 @@ export default function MainLayout() {
           })}
         </nav>
 
-        {/* User Footer */}
         <div className="p-3 border-t border-white/10 shrink-0">
           {!collapsed && (
             <div className="px-3 py-2.5 mb-2 rounded-xl bg-black/15 flex items-center gap-2.5">
@@ -314,9 +305,7 @@ export default function MainLayout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
         <header className="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-md border-b border-stone-200/70 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -337,7 +326,6 @@ export default function MainLayout() {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Low Stock Notification Bell */}
             {['OWNER', 'ADMIN', 'PENGELOLA_STOK'].includes(user?.role) && (
               <div className="relative">
                 <button
@@ -402,7 +390,6 @@ export default function MainLayout() {
               </div>
             )}
 
-            {/* Profile Badge */}
             <button
               type="button"
               onClick={() => navigate('/settings')}
@@ -421,7 +408,6 @@ export default function MainLayout() {
           </div>
         </header>
 
-        {/* Page Body */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full min-w-0 mx-auto">
           <Suspense
             fallback={

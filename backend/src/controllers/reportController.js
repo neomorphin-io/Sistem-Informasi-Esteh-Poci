@@ -14,7 +14,6 @@ const getReports = asyncHandler(async (req, res) => {
     ? new Date(`${req.query.endDate}T23:59:59.999`)
     : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
-  // Business Rule 13: Laporan hanya menghitung transaksi yang berstatus berhasil (COMPLETED)
   const [transactions, ingredients, stockMovements, settings] = await Promise.all([
     prisma.transaction.findMany({
       where: {

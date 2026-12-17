@@ -8,7 +8,6 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// Lightweight list of cashiers for transaction history filter
 router.get(
   '/cashiers',
   authorizeRoles('OWNER', 'ADMIN', 'KASIR'),

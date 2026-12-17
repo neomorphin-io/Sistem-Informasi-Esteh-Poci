@@ -4,10 +4,6 @@ const prisma = new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
 });
 
-/**
- * Recursively converts Prisma Decimal instances to JavaScript numbers
- * so REST API JSON payloads are clean and directly usable by frontend charts/tables.
- */
 function normalizeDecimals(obj) {
   if (obj === null || obj === undefined) return obj;
   if (obj instanceof Date) return obj.toISOString();

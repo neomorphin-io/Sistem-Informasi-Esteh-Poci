@@ -72,19 +72,9 @@ api.interceptors.response.use(
   }
 );
 
-/* ------------------------------------------------------------------ *
- * Cache GET singkat + penggabungan request kembar (in-flight dedupe).
- *
- * - Berpindah halaman bolak-balik tidak lagi menembak server berulang kali.
- * - Dua komponen yang meminta URL yang sama pada saat bersamaan hanya
- *   menghasilkan satu request jaringan.
- * - Setiap mutasi (POST/PUT/PATCH/DELETE) yang sukses mengosongkan cache
- *   sehingga data yang tampil selalu mencerminkan perubahan terbaru.
- * ------------------------------------------------------------------ */
 const GET_CACHE_TTL_MS = 30 * 1000;
 const getCache = new Map();
 
-// Mutasi yang bersifat "baca saja" (tidak mengubah data) -> tidak perlu hapus cache.
 const READ_ONLY_POSTS = ['/transactions/check-stock'];
 
 function normalizeParams(params) {
@@ -122,7 +112,6 @@ export function clearApiCache() {
   getCache.clear();
 }
 
-/** Panaskan cache di latar belakang (mis. saat kursor menyentuh menu). */
 export function prefetch(url, config = {}) {
   api.get(url, config).catch(() => {});
 }

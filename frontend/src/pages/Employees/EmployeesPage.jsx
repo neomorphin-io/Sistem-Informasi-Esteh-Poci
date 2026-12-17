@@ -49,7 +49,6 @@ export default function EmployeesPage() {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
 
-  // Create / Edit User Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -63,7 +62,6 @@ export default function EmployeesPage() {
     isActive: true,
   });
 
-  // Reset Password Modal
   const [resetUser, setResetUser] = useState(null);
   const [newPassword, setNewPassword] = useState('');
 
@@ -194,7 +192,6 @@ export default function EmployeesPage() {
 
   return (
     <div className="space-y-5">
-      {/* Main Container matching PDF Page 6 Bottom (User Management) */}
       <div className="bg-white rounded-3xl p-6 shadow-card border border-stone-100 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -236,7 +233,6 @@ export default function EmployeesPage() {
 
         {tab === 'users' ? (
           <>
-            {/* Search & Add User Toolbar matching PDF Page 6 Bottom */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-stone-100">
               <div className="flex flex-wrap items-center gap-2.5 flex-1">
                 <div className="relative w-full sm:w-72">
@@ -273,7 +269,6 @@ export default function EmployeesPage() {
               </button>
             </div>
 
-            {/* Users Table matching PDF Page 6 Bottom */}
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
@@ -373,7 +368,6 @@ export default function EmployeesPage() {
             </div>
           </>
         ) : (
-          /* Activity Logs View (PRD 3.10) */
           <div className="overflow-x-auto pt-2 border-t border-stone-100">
             {logs.length === 0 ? (
               <EmptyState title="Belum ada log aktivitas" />
@@ -409,7 +403,6 @@ export default function EmployeesPage() {
         )}
       </div>
 
-      {/* Add / Edit User Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -523,7 +516,6 @@ export default function EmployeesPage() {
         </form>
       </Modal>
 
-      {/* Reset Password Modal */}
       <Modal
         open={Boolean(resetUser)}
         onClose={() => setResetUser(null)}

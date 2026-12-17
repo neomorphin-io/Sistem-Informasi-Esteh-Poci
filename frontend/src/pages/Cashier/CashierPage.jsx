@@ -39,7 +39,6 @@ export default function CashierPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Cart state
   const [cart, setCart] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
@@ -48,22 +47,18 @@ export default function CashierPage() {
   const [submitting, setSubmitting] = useState(false);
   const [stockCheck, setStockCheck] = useState({ valid: true, insufficientIngredients: [] });
 
-  // Mobile cart drawer
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
-  // Variant / Option picker modal
   const [pickingProduct, setPickingProduct] = useState(null);
   const [pickedVariantId, setPickedVariantId] = useState(null);
   const [pickedQty, setPickedQty] = useState(1);
   const [pickedNotes, setPickedNotes] = useState('');
 
-  // Customer picker / add modal
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [customerSearch, setCustomerSearch] = useState('');
   const [newCustomerMode, setNewCustomerMode] = useState(false);
   const [newCustomerForm, setNewCustomerForm] = useState({ name: '', phone: '' });
 
-  // Completed transaction receipt
   const [completedReceipt, setCompletedReceipt] = useState(null);
   const [receiptSettings, setReceiptSettings] = useState(null);
 
@@ -96,7 +91,6 @@ export default function CashierPage() {
     loadPosData();
   }, [loadPosData]);
 
-  // Pre-validate cart ingredient stock in real time
   useEffect(() => {
     if (cart.length === 0) {
       setStockCheck({ valid: true, insufficientIngredients: [] });
@@ -128,7 +122,6 @@ export default function CashierPage() {
     });
   }, [products, selectedCategory, searchQuery]);
 
-  // Count total qty of a product currently in cart (for visual overlay badge matching Page 3)
   const productCartCountMap = useMemo(() => {
     const map = {};
     for (const item of cart) {
@@ -333,7 +326,6 @@ export default function CashierPage() {
 
   const cartPanelContent = (
     <div className="bg-white rounded-3xl shadow-card border border-stone-100 flex flex-col h-full min-h-0 overflow-hidden">
-      {/* Top Customer Card matching PDF Page 3 */}
       <div className="shrink-0 p-3.5 sm:p-4 border-b border-stone-100 space-y-2.5">
         {selectedCustomer ? (
           <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-rose-50/80 border border-rose-200/70">
@@ -383,7 +375,6 @@ export default function CashierPage() {
         </div>
       </div>
 
-      {/* Cart Items List */}
       <div className="flex-1 min-h-[110px] overflow-y-auto p-3.5 sm:p-4 space-y-2.5 xl:max-h-[340px]">
         {cart.length === 0 ? (
           <div className="py-10 text-center">
@@ -447,7 +438,6 @@ export default function CashierPage() {
         )}
       </div>
 
-      {/* Real-time Ingredient Stock Warning */}
       {!stockCheck.valid && (
         <div className="mx-4 mb-2 p-3 rounded-2xl bg-poci-red-soft border border-poci-red/25 text-[11px] text-poci-red">
           <p className="font-extrabold flex items-center gap-1.5">
@@ -464,9 +454,7 @@ export default function CashierPage() {
         </div>
       )}
 
-      {/* Payment Method & Calculation Footer */}
       <div className="shrink-0 p-3.5 sm:p-4 bg-stone-50/70 border-t border-stone-100 space-y-2.5">
-        {/* Payment Method Selector */}
         <div>
           <label className="block text-[11px] font-bold text-stone-500 mb-1.5">
             Metode Pembayaran
@@ -503,7 +491,6 @@ export default function CashierPage() {
           </div>
         </div>
 
-        {/* Cash Input or QRIS Manual Note */}
         {paymentMethod === 'CASH' ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -551,7 +538,6 @@ export default function CashierPage() {
           </div>
         )}
 
-        {/* Totals */}
         <div className="pt-2 border-t border-stone-200/80 space-y-1 text-xs">
           <div className="flex justify-between text-stone-500">
             <span>Subtotal ({totalItems} item)</span>
@@ -571,7 +557,6 @@ export default function CashierPage() {
           </div>
         </div>
 
-        {/* Orange Checkout Button matching PDF Page 3 */}
         <button
           type="button"
           disabled={
@@ -591,7 +576,6 @@ export default function CashierPage() {
 
   return (
     <div className="space-y-4">
-      {/* Top Category Pills & Search Bar matching PDF Page 3 */}
       <div className="bg-white rounded-2xl p-3.5 shadow-card border border-stone-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -635,7 +619,6 @@ export default function CashierPage() {
         </div>
       </div>
 
-      {/* Main Split Grid: Beverage Tiles on Left, Cart on Right */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-8">
           {filteredProducts.length === 0 ? (
@@ -664,7 +647,6 @@ export default function CashierPage() {
                         : 'border-stone-100 hover:-translate-y-0.5 hover:shadow-md'
                     }`}
                   >
-                    {/* Visual Beverage Tile Header matching Pufferpos Page 3 */}
                     <div className="relative aspect-square w-full bg-gradient-to-br from-poci-orange/20 to-poci-brown/20 overflow-hidden">
                       {product.imageUrl ? (
                         <img
@@ -678,7 +660,6 @@ export default function CashierPage() {
                         </div>
                       )}
 
-                      {/* Dark gradient overlay for crisp uppercase title matching PDF Page 3 */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-3">
                         <h4 className="text-white font-extrabold text-xs sm:text-sm uppercase tracking-wide leading-tight drop-shadow">
                           {product.name}
@@ -703,7 +684,6 @@ export default function CashierPage() {
                         </div>
                       </div>
 
-                      {/* Top Cart Overlay Badges matching [2] (-) (x) in PDF Page 3 */}
                       {inCartQty > 0 && (
                         <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between">
                           <span className="w-7 h-7 rounded-full bg-white text-stone-900 font-extrabold text-xs flex items-center justify-center shadow">
@@ -735,11 +715,9 @@ export default function CashierPage() {
           )}
         </div>
 
-        {/* Desktop Sticky Cart Panel */}
         <div className="hidden xl:block xl:col-span-4 sticky top-20">{cartPanelContent}</div>
       </div>
 
-      {/* Mobile / Tablet Sticky Cart Trigger (stays inside <main>, never overlaps sidebar) */}
       <div className="xl:hidden sticky bottom-3 z-30 pt-2">
         <button
           type="button"
@@ -754,7 +732,6 @@ export default function CashierPage() {
         </button>
       </div>
 
-      {/* Mobile / Tablet Cart Slide-over Modal */}
       {mobileCartOpen && (
         <div
           onClick={(e) => {
@@ -779,7 +756,6 @@ export default function CashierPage() {
         </div>
       )}
 
-      {/* Variant & Notes Picker Modal */}
       <Modal
         open={Boolean(pickingProduct)}
         onClose={() => setPickingProduct(null)}
@@ -902,7 +878,6 @@ export default function CashierPage() {
         )}
       </Modal>
 
-      {/* Customer Picker Modal */}
       <Modal
         open={customerModalOpen}
         onClose={() => {
@@ -1006,7 +981,6 @@ export default function CashierPage() {
         )}
       </Modal>
 
-      {/* Receipt Print Modal upon completion */}
       <ReceiptModal
         open={Boolean(completedReceipt)}
         onClose={() => setCompletedReceipt(null)}

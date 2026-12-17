@@ -45,7 +45,6 @@ const login = asyncHandler(async (req, res) => {
     { expiresIn: env.jwtExpiresIn }
   );
 
-  // Tiga operasi ini saling bebas -> jalankan paralel (hemat 2 round-trip database)
   const [, , settings] = await Promise.all([
     prisma.user.update({
       where: { id: user.id },

@@ -51,7 +51,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-8 overflow-hidden bg-[#FDFBF7]">
-      {/* Asymmetric Orange Backdrop Block matching PDF Page 1 */}
       <div className="absolute top-0 left-0 bottom-0 w-full md:w-[58%] bg-poci-orange overflow-hidden pointer-events-none">
         <svg
           className="absolute -top-6 left-1/4 w-72 h-48 text-amber-100/40"
@@ -79,7 +78,6 @@ export default function LoginPage() {
         </svg>
       </div>
 
-      {/* Top-Right Botanical Line Art on Light Right Side */}
       <svg
         className="hidden md:block absolute -top-4 right-12 w-56 h-44 text-poci-brown/20 pointer-events-none"
         viewBox="0 0 240 180"
@@ -91,9 +89,7 @@ export default function LoginPage() {
         <ellipse cx="150" cy="95" rx="34" ry="15" stroke="currentColor" strokeWidth="3" transform="rotate(-12 150 95)" />
       </svg>
 
-      {/* Main Floating White Card */}
       <div className="relative z-10 w-full max-w-[1020px] bg-white rounded-[32px] shadow-elevated grid grid-cols-1 lg:grid-cols-12 overflow-hidden border border-stone-100 min-h-[580px]">
-        {/* Left Visual Column with Stamp Badge & Organic Brown Curve */}
         <div className="relative lg:col-span-6 flex flex-col justify-between overflow-hidden bg-white min-h-[260px] lg:min-h-full">
           <div className="relative z-20 p-6 sm:p-8">
             <div className="w-20 h-20 rounded-full bg-poci-brown text-white flex flex-col items-center justify-center shadow-lg ring-4 ring-amber-900/10 border-2 border-dashed border-amber-200/40">
@@ -157,7 +153,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right Form Column */}
         <div className="relative lg:col-span-6 flex flex-col justify-center px-7 py-10 sm:px-12 lg:px-14">
           <div className="max-w-md w-full mx-auto relative z-10">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight flex items-center gap-2">

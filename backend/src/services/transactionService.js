@@ -25,7 +25,6 @@ async function createSaleTransaction({
   }
 
   return prisma.$transaction(async (tx) => {
-    // Verify payment method setting if exists in DB
     const pmRecord = await tx.paymentMethod.findUnique({
       where: { code: normalizedMethod },
     });
@@ -33,7 +32,6 @@ async function createSaleTransaction({
       throw new AppError(`Metode pembayaran ${pmRecord.name} sedang dinonaktifkan.`, 400);
     }
 
-    // Verify optional customer
     if (customerId) {
       const customer = await tx.customer.findUnique({ where: { id: Number(customerId) } });
       if (!customer) {
@@ -41,7 +39,6 @@ async function createSaleTransaction({
       }
     }
 
-    // Fetch all referenced products with variants & recipes + ingredients
     const productIds = [...new Set(items.map((i) => Number(i.productId)))];
     const products = await tx.product.findMany({
       where: { id: { in: productIds } },
@@ -57,7 +54,6 @@ async function createSaleTransaction({
     let subtotal = 0;
     let totalCost = 0;
     const preparedDetails = [];
-    // Aggregate total ingredient usage across entire cart
     const totalIngredientNeeds = new Map();
 
     for (const rawItem of items) {
@@ -96,7 +92,6 @@ async function createSaleTransaction({
       subtotal = Number((subtotal + lineSubtotal).toFixed(2));
       totalCost = Number((totalCost + lineCost).toFixed(2));
 
-      // Compute recipe snapshot for 1 unit & total usage for `quantity` units
       const unitRecipe = calculateUnitRecipeRequirements(product, selectedVariant);
       const recipeSnapshot = unitRecipe.map((r) => ({
         ingredientId: r.ingredientId,
@@ -155,7 +150,6 @@ async function createSaleTransaction({
 
     const changeAmount = Number((parsedPaid - totalAmount).toFixed(2));
 
-    // Check ingredient stock sufficiency inside the DB transaction
     const neededIds = Array.from(totalIngredientNeeds.keys());
     const insufficientList = [];
     const currentIngredientsMap = new Map();
@@ -195,10 +189,8 @@ async function createSaleTransaction({
       );
     }
 
-    // Generate unique transaction number
     const transactionNumber = await generateTransactionNumber(tx);
 
-    // Create Transaction + Details + Payment
     const createdTransaction = await tx.transaction.create({
       data: {
         transactionNumber,
@@ -234,7 +226,6 @@ async function createSaleTransaction({
       },
     });
 
-    // Deduct stock & record stock movements atomically (batched for low latency)
     const movementRows = [];
     const updatePromises = [];
 
@@ -308,7 +299,6 @@ async function cancelSaleTransaction({
     }
 
     if (restoreStock) {
-      // Aggregate ingredient amounts from recipeSnapshot stored at transaction time (Rule 12)
       const restoreMap = new Map();
       for (const detail of existing.details) {
         const snapshot = Array.isArray(detail.recipeSnapshot) ? detail.recipeSnapshot : [];
