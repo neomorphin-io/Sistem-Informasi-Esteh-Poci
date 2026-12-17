@@ -157,14 +157,6 @@ export default function ReportsPage() {
 
             <button
               type="button"
-              onClick={fetchReports}
-              className="px-4 py-2 rounded-xl border border-stone-200 hover:bg-poci-cream font-extrabold text-stone-800 transition"
-            >
-              Tampilkan
-            </button>
-
-            <button
-              type="button"
               onClick={handleExportExcel}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-poci-brown text-white font-extrabold shadow-sm transition"
             >
